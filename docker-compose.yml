@@ -1,0 +1,66 @@
+version: "3.9"
+
+# ── AMA Microservice Stack ──────────────────────────────────────────────────
+# Start everything:   docker-compose up --build
+# Stop everything:    docker-compose down
+#
+# Service ports:
+#   8000 → router       (gate config, enable/disable MLPs)
+#   8001 → mlp_text     (text domain MLP)
+#   8002 → mlp_numeric  (numeric domain MLP)
+#   8080 → orchestrator (parallel dispatch, main entry point)
+
+services:
+
+  router:
+    build:
+      context: .
+      dockerfile: router/Dockerfile
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  mlp_text:
+    build:
+      context: .
+      dockerfile: mlp_text/Dockerfile
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  mlp_numeric:
+    build:
+      context: .
+      dockerfile: mlp_numeric/Dockerfile
+    ports:
+      - "8002:8002"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  orchestrator:
+    build:
+      context: .
+      dockerfile: orchestrator/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - ROUTER_URL=http://router:8000
+      - MLP_TIMEOUT_S=10.0
+    depends_on:
+      router:
+        condition: service_healthy
+      mlp_text:
+        condition: service_healthy
+      mlp_numeric:
+        condition: service_healthy
