@@ -1,0 +1,272 @@
+
+<h2 class="sr-only">AMA microservice test dashboard — send prompts and control MLP gate switches</h2>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.wrap{padding:1.25rem 0;display:flex;flex-direction:column;gap:1.25rem}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem}
+.label{font-size:12px;color:var(--color-text-secondary);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem}
+.row{display:flex;gap:8px;align-items:center}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.75rem 1rem}
+.metric .val{font-size:22px;font-weight:500;color:var(--color-text-primary);line-height:1.2}
+.metric .lbl{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.mlp-list{display:flex;flex-direction:column;gap:8px}
+.mlp-row{display:flex;align-items:center;gap:10px;padding:.625rem .875rem;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary)}
+.mlp-name{font-size:14px;font-weight:500;flex:1;color:var(--color-text-primary)}
+.mlp-meta{font-size:12px;color:var(--color-text-secondary);min-width:60px;text-align:right}
+.toggle{position:relative;width:38px;height:22px;cursor:pointer;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.slider{position:absolute;inset:0;border-radius:11px;background:var(--color-border-secondary);transition:background .2s}
+.slider::before{content:'';position:absolute;height:16px;width:16px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle input:checked + .slider{background:#16a34a}
+.toggle input:checked + .slider::before{transform:translateX(16px)}
+.status-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.dot-on{background:#16a34a}
+.dot-off{background:var(--color-border-secondary)}
+.result-block{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.875rem 1rem;display:flex;flex-direction:column;gap:6px}
+.domain-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;padding:2px 8px;border-radius:var(--border-radius-md);width:fit-content}
+.badge-text{background:#dbeafe;color:#1e40af}
+.badge-num{background:#dcfce7;color:#166534}
+.output-line{font-family:var(--font-mono);font-size:13px;color:var(--color-text-primary);word-break:break-word;line-height:1.6}
+.tokens-line{font-size:11px;color:var(--color-text-secondary);font-family:var(--font-mono)}
+.latency-line{font-size:11px;color:var(--color-text-secondary)}
+.err{color:var(--color-text-danger);font-size:13px;padding:.75rem;background:var(--color-background-danger);border-radius:var(--border-radius-md)}
+.log-area{font-family:var(--font-mono);font-size:12px;color:var(--color-text-secondary);background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.75rem;max-height:140px;overflow-y:auto;line-height:1.6}
+.log-area .log-ok{color:var(--color-text-success)}
+.log-area .log-err{color:var(--color-text-danger)}
+.log-area .log-info{color:var(--color-text-secondary)}
+.section-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:.75rem;display:flex;align-items:center;gap:8px}
+textarea{width:100%;resize:vertical;min-height:68px;font-family:var(--font-sans);font-size:14px;padding:.625rem .75rem;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary)}
+textarea:focus{outline:none;border-color:var(--color-border-primary)}
+select{font-size:13px;padding:4px 8px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary)}
+.base-url-row{display:flex;align-items:center;gap:8px;margin-bottom:.75rem}
+.base-url-row input{flex:1;font-size:13px;padding:4px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary)}
+</style>
+
+<div class="wrap">
+
+  <div class="card">
+    <div class="section-title"><i class="ti ti-settings" aria-hidden="true"></i> base urls</div>
+    <div class="base-url-row">
+      <span style="font-size:13px;color:var(--color-text-secondary);min-width:90px">orchestrator</span>
+      <input id="orch-url" value="http://localhost:8080" />
+    </div>
+    <div class="base-url-row">
+      <span style="font-size:13px;color:var(--color-text-secondary);min-width:90px">router</span>
+      <input id="router-url" value="http://localhost:8000" />
+    </div>
+    <button onclick="checkHealth()" style="font-size:13px"><i class="ti ti-refresh" aria-hidden="true"></i> check health</button>
+  </div>
+
+  <div class="metrics" id="metrics">
+    <div class="metric"><div class="val" id="m-requests">—</div><div class="lbl">requests sent</div></div>
+    <div class="metric"><div class="val" id="m-latency">—</div><div class="lbl">last latency ms</div></div>
+    <div class="metric"><div class="val" id="m-active">—</div><div class="lbl">active MLPs</div></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title"><i class="ti ti-toggle-right" aria-hidden="true"></i> MLP gates</div>
+    <div class="mlp-list" id="mlp-list">
+      <div style="font-size:13px;color:var(--color-text-secondary)">loading from router…</div>
+    </div>
+    <div style="margin-top:.75rem;display:flex;gap:8px;flex-wrap:wrap">
+      <button onclick="loadGates()" style="font-size:13px"><i class="ti ti-refresh" aria-hidden="true"></i> refresh</button>
+      <div style="display:flex;align-items:center;gap:6px;margin-left:auto">
+        <span style="font-size:12px;color:var(--color-text-secondary)">gate weight</span>
+        <select id="gate-sel">
+          <option value="1.0">1.0</option>
+          <option value="0.8">0.8</option>
+          <option value="0.5">0.5</option>
+          <option value="0.2">0.2</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title"><i class="ti ti-send" aria-hidden="true"></i> inference</div>
+    <div class="label">prompt</div>
+    <textarea id="prompt-input">compute the attention output for this input sequence</textarea>
+    <div style="display:flex;gap:8px;margin-top:.75rem;flex-wrap:wrap">
+      <button onclick="runInfer()" style="font-size:13px;font-weight:500"><i class="ti ti-player-play" aria-hidden="true"></i> run inference ↗</button>
+      <button onclick="runLatencyTest()" style="font-size:13px"><i class="ti ti-chart-bar" aria-hidden="true"></i> latency test</button>
+      <select id="target-sel" style="margin-left:auto">
+        <option value="orch">via orchestrator</option>
+        <option value="text">mlp_text direct</option>
+        <option value="numeric">mlp_numeric direct</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card" id="results-card" style="display:none">
+    <div class="section-title"><i class="ti ti-arrow-right" aria-hidden="true"></i> results</div>
+    <div id="results-body"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title"><i class="ti ti-terminal" aria-hidden="true"></i> request log</div>
+    <div class="log-area" id="log-area"><span class="log-info">waiting for requests…</span></div>
+  </div>
+
+</div>
+
+<script>
+let reqCount = 0;
+const mlpPorts = { text: 8001, numeric: 8002 };
+
+function orchUrl(){ return document.getElementById('orch-url').value.replace(/\/$/,'') }
+function routerUrl(){ return document.getElementById('router-url').value.replace(/\/$/,'') }
+
+function log(msg, type='info'){
+  const a = document.getElementById('log-area');
+  const line = document.createElement('div');
+  line.className = 'log-' + type;
+  line.textContent = new Date().toLocaleTimeString() + '  ' + msg;
+  a.appendChild(line);
+  a.scrollTop = a.scrollHeight;
+  if(a.children.length > 60) a.removeChild(a.children[0]);
+}
+
+async function apiFetch(url, opts={}){
+  log('→ ' + (opts.method||'GET') + ' ' + url);
+  try{
+    const r = await fetch(url, {headers:{'Content-Type':'application/json'},...opts});
+    if(!r.ok){ log('✗ HTTP ' + r.status + ' ' + url, 'err'); return null; }
+    const d = await r.json();
+    log('✓ ' + r.status + ' ' + url, 'ok');
+    return d;
+  }catch(e){
+    log('✗ ' + e.message + ' (' + url + ')', 'err');
+    return null;
+  }
+}
+
+async function checkHealth(){
+  const [o, r] = await Promise.all([
+    apiFetch(orchUrl()+'/health'),
+    apiFetch(routerUrl()+'/health'),
+  ]);
+  if(o) log('orchestrator: ' + JSON.stringify(o), 'ok');
+  if(r) log('router: ' + JSON.stringify(r), 'ok');
+  await loadGates();
+}
+
+async function loadGates(){
+  const d = await apiFetch(routerUrl()+'/active');
+  if(!d){ document.getElementById('mlp-list').innerHTML='<div class="err">could not reach router</div>'; return; }
+  document.getElementById('m-active').textContent = d.active.length;
+  renderGates(d.active);
+}
+
+function renderGates(active){
+  const known = ['text','numeric'];
+  const activeNames = active.map(m=>m.name);
+  const list = document.getElementById('mlp-list');
+  list.innerHTML = '';
+  known.forEach(name => {
+    const on = activeNames.includes(name);
+    const meta = active.find(m=>m.name===name);
+    const row = document.createElement('div');
+    row.className = 'mlp-row';
+    row.id = 'mlp-row-'+name;
+    row.innerHTML = `
+      <div class="status-dot ${on?'dot-on':'dot-off'}" id="dot-${name}"></div>
+      <div class="mlp-name">mlp_${name}</div>
+      <div class="mlp-meta" id="gw-${name}">${on ? 'w='+meta.gate_weight : 'off'}</div>
+      <label class="toggle" title="${on?'disable':'enable'} ${name}">
+        <input type="checkbox" ${on?'checked':''} onchange="toggleMLP('${name}',this.checked)" />
+        <span class="slider"></span>
+      </label>`;
+    list.appendChild(row);
+  });
+}
+
+async function toggleMLP(name, enable){
+  const d = await apiFetch(routerUrl()+'/toggle/'+name, {method:'POST'});
+  if(!d) return;
+  const dot = document.getElementById('dot-'+name);
+  const gw = document.getElementById('gw-'+name);
+  dot.className = 'status-dot ' + (d.enabled?'dot-on':'dot-off');
+  gw.textContent = d.enabled ? 'w='+d.gate_weight : 'off';
+  const active = await apiFetch(routerUrl()+'/active');
+  if(active) document.getElementById('m-active').textContent = active.active.length;
+  const selW = document.getElementById('gate-sel').value;
+  if(d.enabled) await apiFetch(routerUrl()+'/gate/'+name+'/'+selW, {method:'POST'});
+}
+
+async function runInfer(){
+  const prompt = document.getElementById('prompt-input').value.trim();
+  if(!prompt) return;
+  const target = document.getElementById('target-sel').value;
+  reqCount++;
+  document.getElementById('m-requests').textContent = reqCount;
+
+  let url, body;
+  if(target === 'orch'){
+    url = orchUrl()+'/infer';
+    body = JSON.stringify({prompt});
+  } else {
+    const port = mlpPorts[target];
+    const base = orchUrl().replace(/:\d+/, ':'+port);
+    url = base+'/infer';
+    body = JSON.stringify({prompt, request_id:'direct-'+reqCount, gate_weight:1.0});
+  }
+
+  const t0 = performance.now();
+  const d = await apiFetch(url, {method:'POST', body});
+  const elapsed = (performance.now()-t0).toFixed(1);
+  document.getElementById('m-latency').textContent = elapsed;
+
+  const card = document.getElementById('results-card');
+  const body2 = document.getElementById('results-body');
+  card.style.display = '';
+
+  if(!d){ body2.innerHTML = '<div class="err">request failed — check log</div>'; return; }
+
+  if(target === 'orch'){
+    const summary = `<div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:.75rem">
+      request_id <code>${d.request_id}</code> &nbsp;·&nbsp; active: ${d.active_mlps.join(', ')} &nbsp;·&nbsp; total: ${d.total_latency_ms} ms
+    </div>`;
+    const blocks = (d.results||[]).map(r => resultBlock(r)).join('');
+    body2.innerHTML = summary + (blocks || '<div class="err">no MLP results returned</div>');
+  } else {
+    body2.innerHTML = resultBlock(d);
+  }
+}
+
+function resultBlock(r){
+  const badgeCls = r.domain==='text' ? 'badge-text' : 'badge-num';
+  const icon = r.domain==='text' ? 'ti-typography' : 'ti-math-function';
+  return `<div class="result-block" style="margin-bottom:8px">
+    <div class="domain-badge ${badgeCls}"><i class="ti ${icon}" style="font-size:12px" aria-hidden="true"></i> ${r.domain}</div>
+    <div class="output-line">${escHtml(r.output)}</div>
+    <div class="tokens-line">tokens: [${r.tokens.join(', ')}]</div>
+    <div class="latency-line">gate_weight: ${r.gate_weight} &nbsp;·&nbsp; latency: ${r.latency_ms} ms</div>
+  </div>`;
+}
+
+async function runLatencyTest(){
+  const d = await apiFetch(orchUrl()+'/latency-test');
+  if(!d) return;
+  const card = document.getElementById('results-card');
+  card.style.display='';
+  document.getElementById('m-latency').textContent = d.actual_parallel_ms.toFixed(1);
+  document.getElementById('results-body').innerHTML = `
+    <div class="result-block">
+      <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">latency test results</div>
+      <div class="output-line">active: ${d.active_mlps.join(', ')}</div>
+      ${Object.entries(d.per_mlp_latency_ms).map(([k,v])=>`<div class="latency-line">${k}: ${v} ms</div>`).join('')}
+      <div style="margin-top:6px;padding-top:6px;border-top:0.5px solid var(--color-border-tertiary)">
+        <div class="latency-line">sequential estimate: <strong>${d.sequential_estimate_ms} ms</strong></div>
+        <div class="latency-line">actual parallel: <strong>${d.actual_parallel_ms} ms</strong></div>
+        <div class="latency-line" style="color:var(--color-text-success)">speedup: <strong>${d.speedup_factor}x</strong></div>
+      </div>
+    </div>`;
+}
+
+function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+
+checkHealth();
+</script>
