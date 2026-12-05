@@ -1,155 +1,47 @@
-# AMA — Asynchronous Multimodal Architecture
-## Parallel MLP Microservice Implementation (Phase 2 & 5)
+# New LLM architectures
 
----
+Experiments with new language-model architectures. Each idea lives in its own folder, with its own
+README, code, tests and results, so ideas never depend on each other.
 
-## Services
+## Ideas
 
-| Port | Service | Role |
-|------|---------|------|
-| 8000 | `router` | Operator gate — controls which MLPs are active |
-| 8001 | `mlp_text` | Text domain MLP (PyTorch, 55k params) |
-| 8002 | `mlp_numeric` | Numeric domain MLP (PyTorch, 55k params) |
-| 8080 | `orchestrator` | Parallel dispatch + merge |
+| Folder | Idea | Status |
+|---|---|---|
+| [planspell/](planspell/) | **Writing by feel.** A byte-level model whose small neuron memory writes most letters; attention rereads the text only when a letter surprises it | Studied, two versions trained on enwik8. Report: [planspell/docs/assignment_report.docx](planspell/docs/assignment_report.docx) |
+| [ama/](ama/) | **Asynchronous multimodal architecture.** Domain MLPs served as parallel microservices behind an operator gate | Early prototype; some services not committed yet |
 
----
-
-## Quick Start
-
-### With Docker (recommended)
-```bash
-docker-compose up --build
-```
-
-### Without Docker
-```bash
-pip install -r requirements.txt
-
-# Start each service in a separate terminal
-python router/main.py          # port 8000
-python mlp_text/main.py        # port 8001
-python mlp_numeric/main.py     # port 8002
-python orchestrator/main.py    # port 8080
-```
-
----
-
-## Usage
-
-### Inference
-```bash
-curl -X POST http://localhost:8080/infer \
-  -H "Content-Type: application/json" \
-  -d '{"prompt": "compute the attention score for this sequence"}'
-```
-
-Response:
-```json
-{
-  "request_id": "a3f1b2c4",
-  "prompt": "compute the attention score for this sequence",
-  "results": [
-    {
-      "domain": "text",
-      "output": "compute output token sequence",
-      "tokens": [12, 30, 55, 38, 77],
-      "gate_weight": 1.0,
-      "latency_ms": 3.2
-    },
-    {
-      "domain": "numeric",
-      "output": "0.85 127 0.00 int16 64",
-      "tokens": [247, 194, 0, 299, 128],
-      "gate_weight": 1.0,
-      "latency_ms": 1.1
-    }
-  ],
-  "total_latency_ms": 18.4,
-  "active_mlps": ["text", "numeric"]
-}
-```
-
-### Latency test (shows parallelism benefit)
-```bash
-curl http://localhost:8080/latency-test
-```
-
-### Operator gate — disable an MLP at runtime
-```bash
-# Toggle numeric MLP off
-curl -X POST http://localhost:8000/toggle/numeric
-
-# Set gate weight (0.0 to 1.0)
-curl -X POST http://localhost:8000/gate/text/0.7
-
-# Check current config
-curl http://localhost:8000/active
-```
-
----
-
-## Adding a new MLP domain
-
-1. Create `mlp_control/main.py`:
-```python
-from shared.base_mlp_service import build_mlp_app
-import uvicorn
-
-CONTROL_VOCAB = ["0", "64", "128", "192", "255", "PWM_HIGH", "PWM_LOW", ...]
-
-app = build_mlp_app(
-    domain="control",
-    vocab=CONTROL_VOCAB,
-    input_dim=128,
-    hidden_dim=64,    # small — restricted vocab needs less capacity
-    port=8003,
-)
-
-if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8003)
-```
-
-2. Register it with the router:
-```bash
-curl -X POST http://localhost:8000/config \
-  -H "Content-Type: application/json" \
-  -d '{
-    "mlps": [
-      {"name": "text",    "url": "http://localhost:8001", "enabled": true,  "gate_weight": 1.0},
-      {"name": "numeric", "url": "http://localhost:8002", "enabled": true,  "gate_weight": 1.0},
-      {"name": "control", "url": "http://localhost:8003", "enabled": true,  "gate_weight": 1.0}
-    ]
-  }'
-```
-
-That's it — the orchestrator picks it up automatically on the next request.
-
----
-
-## Project Structure
+## Layout
 
 ```
-ama/
-├── shared/
-│   ├── schema.py            # Pydantic models shared by all services
-│   └── base_mlp_service.py  # FastAPI app factory — one MLP service template
-├── router/
-│   └── main.py              # Operator gate config service
-├── mlp_text/
-│   └── main.py              # Text domain MLP (port 8001)
-├── mlp_numeric/
-│   └── main.py              # Numeric domain MLP (port 8002)
-├── orchestrator/
-│   └── main.py              # Parallel dispatch + merge (port 8080)
-├── docker-compose.yml
-└── requirements.txt
+new-llm-architectures/
+├── README.md        this file: the list of ideas, and how to add one
+├── LICENSE
+├── planspell/       one idea: its own README, code, tests, results
+└── ama/             another idea
 ```
 
----
+## Adding a new model idea
 
-## Next Steps (from design doc)
+1. **Give it a folder** at the top level, named for the idea (`my_idea/`). Nothing in it may
+   import from another idea's folder. Copy what you need instead, so each idea can be read, run
+   and deleted on its own.
+2. **Start its README with four things:**
+   - the idea in one paragraph;
+   - why it might work;
+   - how you will test it, with the result that would count as success, written *before* you
+     train anything;
+   - how to run it.
+3. **Keep large files out of git.** Datasets, checkpoints and logs go in folders listed in the
+   idea's `.gitignore` (PlanSpell uses `data/` and `runs/`).
+4. **Add a row to the table above** with the idea's status, and keep it current: planned,
+   building, trained, studied or abandoned.
 
-- **Phase 3**: Replace operator gate weights with a learned router (W_router trained with L_gate + L_balance)
-- **Phase 4**: Add Memory State (f_compress + cross-attention read at embedding stage)
-- **Replace encode_prompt()** in `base_mlp_service.py` with a real tokenizer + embedding lookup
-- **Add weights**: train each MLP on domain-specific data and save to `mlp_text/weights.pt`, `mlp_numeric/weights.pt`
+**For a byte- or character-level language model on enwik8, the easiest start is inside
+`planspell/`**:
+- it already has the data loader, a fair plain-transformer opponent, leak tests and
+  coding-rule checks;
+- its README has a step-by-step guide:
+  [planspell/README.md → Adding a new model idea](planspell/README.md#adding-a-new-model-idea).
+
+Start a new top-level folder when the idea needs different data, a different language or a
+different setup (as `ama/` does).

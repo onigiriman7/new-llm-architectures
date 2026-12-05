@@ -93,3 +93,83 @@ python -I run.py report-figures       # redraw the report's charts from saved re
   before each run.
 - **Exploratory work is labelled.** Analysis chosen after seeing a result says so.
 - **The test split is untouched.** It is kept for one final measurement.
+
+## Adding a new model idea
+
+Below, `my_idea` stands for your idea's name. Each step reuses what is already here, so a new
+design gets a fair opponent, a leak test and the coding rules for free.
+
+**1. Write the model** in `src/planspell/my_idea.py`.
+- Use [feeling.py](src/planspell/feeling.py) as the template for the layout: one
+  self-contained file with a config dataclass.
+- The simplest interface is a `forward(text)` that returns log probabilities for the next letter
+  at every place: `(batch, time, 256)`.
+- Reuse `planspell.plain_model.Block` for attention layers.
+- Give every number a name at the top of the file.
+
+**2. Add a leak test** in `tests/test_my_idea.py` before reading any result. No guess may depend on
+a later letter:
+
+```python
+def test_future_changes_nothing_before() -> None:
+    """Changing letters from place 20 on must not change any guess before it."""
+    model = MyIdea(MyIdeaConfig(width=32, layers=2)).double().eval()
+    text = torch.randint(97, 123, (3, 40), generator=torch.Generator().manual_seed(1))
+    changed = text.clone()
+    changed[:, 20:] = torch.randint(97, 123, (3, 20), generator=torch.Generator().manual_seed(2))
+    assert torch.allclose(model(text)[:, :20], model(changed)[:, :20], atol=1e-10)
+```
+
+**3. Make a session folder,** `sessions/my_idea/`, containing an empty `__init__.py` and two
+scripts:
+- **`train_my_idea.py`.** [plain_record.py](sessions/thoughts/plain_record.py) is the simplest
+  complete training loop to copy. It already has:
+  - the training text, `load_split("train")`, and random windows, `blocks(...)`;
+  - the learning-rate schedule, `rate_at(...)`, and the fixed dev texts, `dev_texts()`;
+  - checkpoints that resume after a stop: `save`/`restore`;
+  - a log in `runs/<name>/log.jsonl`.
+- **`behaviours.py`.** Its first lines list each behaviour you expect and the number that counts as
+  a pass, **written before training**, as in
+  [behaviours_five.py](sessions/thoughts/behaviours_five.py).
+
+  Always include a fair comparison: score the trained plain transformer
+  (`plain_record.load_plain()` with `chunked_bits(...)`) on the same texts. It sees the same 192
+  letters and trained for the same 24,000 steps.
+
+**4. Register the commands** in [run.py](run.py)'s `COMMANDS`, for example
+`"my-idea-train": ("sessions.my_idea.train_my_idea", "train my idea")`. Then run:
+
+```bash
+python -I run.py check
+```
+
+It must pass: every test, every leak test, and the coding rules (lines ≤ 100 characters,
+functions ≤ 50 lines, files ≤ 300 lines, every function typed and documented). See
+[CODING_RULES.md](CODING_RULES.md).
+
+**5. Fingerprint and archive before running,** so the run can always be checked later:
+
+```bash
+mkdir -p sessions/my_idea/results archive/code_my_idea/as_run
+shasum -a 256 src/planspell/my_idea.py sessions/my_idea/*.py run.py \
+  > sessions/my_idea/results/fingerprints_before_run.txt
+cp src/planspell/my_idea.py sessions/my_idea/*.py run.py archive/code_my_idea/as_run/
+```
+
+Never edit `archive/`. If you change fingerprinted code later, archive the old version first.
+
+**6. Train, then test once:**
+- run `python -I run.py my-idea-train`, then the behaviours command;
+- don't change the pass marks after seeing results;
+- anything you decide to look at afterwards goes in a separate script whose docstring starts
+  with "Exploratory".
+
+**7. Write up** in `sessions/my_idea/RESULTS.md`, with four headings for each finding: what I
+looked for, why, how, and the results (passes and failures alike). Then add a row for the idea to
+the table in the [top-level README](../README.md).
+
+**Rules of thumb:**
+- Use only the train and dev splits while developing. The data loader refuses the test split; keep
+  it for one final measurement.
+- Train for 24,000 steps with seed 0, so the plain transformer stays a fair opponent.
+- If a new idea changes shared code, run `python -I run.py check` before and after.
