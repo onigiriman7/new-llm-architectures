@@ -1,0 +1,36 @@
+{
+ "reach": {
+  "reach_on_repeated": 3.4016551971435547,
+  "reach_on_random": 0.10531723499298096,
+  "passed": false,
+  "plan_spelling_loss": -0.0678315982222557,
+  "final_bits": 2.41290020942688
+ },
+ "reach_longer_exploratory": {
+  "reach_on_repeated": 15.968582153320312,
+  "reach_on_random": 0.0968179702758789,
+  "passed": true,
+  "plan_spelling_loss": -1.6223727464675903,
+  "final_bits": 2.376100778579712
+ },
+ "compute": {
+  "units": {
+   "base": 4.340909090909091,
+   "wait_decision": 0.04811789772727273,
+   "attend": 1.09375,
+   "reason": 1.2709517045454546
+  },
+  "units_with_no_thinking": 4.485262784090909,
+  "left_for_thinking_at_budget_5": 0.5147372159090908,
+  "attends_per_byte_at_budget_5": 0.47061688311688304,
+  "extra_cost_of_4_candidates": 0.04545454545454586
+ },
+ "speed": {
+  "seconds_per_step": {
+   "read": 1.2592114806175232,
+   "reason": 1.1355952620506287,
+   "choose": 1.086303472518921
+  },
+  "params": 2895722
+ }
+}

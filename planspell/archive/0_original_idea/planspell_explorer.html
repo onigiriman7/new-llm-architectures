@@ -1,0 +1,374 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>PlanSpell Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column. A scenario switch, two aligned character strips (plain vs PlanSpell) coloured by cost, then a live panel for the current character, then plain-language narration. */
+:root {
+  --bg: #F2F5F8;
+  --surface: #FFFFFF;
+  --ink: #14202B;
+  --muted: #566677;
+  --line: #D3DBE3;
+  --cell: #EBF0F5;
+  --heat: #D9432F;
+  --intu: #0B7A85;
+  --verb: #A96A0B;
+  --aware: #4A4EB5;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E151B; --surface: #16202A; --ink: #E5ECF2; --muted: #93A3B3; --line: #2A3743;
+    --cell: #1D2935; --heat: #FF6F5A; --intu: #3FC3CE; --verb: #EBA845; --aware: #8D91F2;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E151B; --surface: #16202A; --ink: #E5ECF2; --muted: #93A3B3; --line: #2A3743;
+  --cell: #1D2935; --heat: #FF6F5A; --intu: #3FC3CE; --verb: #EBA845; --aware: #8D91F2;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+h1 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); line-height: 1.1; margin: 0; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 62ch; margin-top: 10px; }
+.chip { display: inline-block; margin-top: 12px; font-size: 0.78rem; padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); background: var(--surface); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; min-height: 40px; }
+button:hover { border-color: var(--muted); }
+button:focus-visible { outline: 2px solid var(--aware); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+button:disabled { opacity: 0.4; cursor: default; }
+
+.ctx { font-family: var(--font-mono); font-size: 0.95rem; color: var(--muted); margin-bottom: 14px; overflow-wrap: anywhere; }
+.ctx b { color: var(--ink); font-weight: 600; }
+.strip { margin-bottom: 14px; }
+.strip .lab { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; margin-bottom: 6px; font-weight: 500; }
+.strip .lab span:last-child { color: var(--muted); font-family: var(--font-mono); font-weight: 400; }
+.cells { display: grid; gap: 4px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.cell {
+  --h: 0; padding: 8px 0 6px; min-height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  background: color-mix(in srgb, var(--heat) calc(var(--h) * 100%), var(--cell));
+  border: 1px solid transparent; border-radius: 6px; font-family: var(--font-mono);
+}
+.cell .c { font-size: clamp(1rem, 3.6vw, 1.35rem); font-weight: 600; line-height: 1.2; }
+.cell .b { font-size: 0.72rem; color: var(--muted); }
+.cell.future { background: transparent; border: 1px dashed var(--line); }
+.cell.future .c, .cell.future .b { opacity: 0.35; }
+.cell.now { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+.cell.scored .b { color: var(--ink); }
+.markrow { display: grid; gap: 4px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 4px; min-height: 20px; }
+.mark { font-size: 0.66rem; text-align: center; border-radius: 4px; padding: 1px 0; font-weight: 600; color: var(--surface); }
+.mark.plan { background: var(--verb); }
+.mark.replan { background: var(--heat); }
+.legend { font-size: 0.8rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+.grid2 { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 680px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+
+.flow { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.node { flex: 1 1 100px; border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; color: var(--muted); }
+.node strong { display: block; font-size: 0.9rem; font-weight: 600; }
+.node.on.aw { border-color: var(--aware); color: var(--ink); background: color-mix(in srgb, var(--aware) 12%, var(--surface)); }
+.node.on.vb { border-color: var(--verb); color: var(--ink); background: color-mix(in srgb, var(--verb) 14%, var(--surface)); }
+.node.on.it { border-color: var(--intu); color: var(--ink); background: color-mix(in srgb, var(--intu) 12%, var(--surface)); }
+.decision { font-weight: 500; margin-bottom: 16px; min-height: 3.1em; }
+.cands { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
+.cand { display: grid; grid-template-columns: 76px minmax(0, 1fr) 40px; align-items: center; gap: 8px; font-size: 0.85rem; }
+.cand .nm { font-family: var(--font-mono); overflow-wrap: anywhere; }
+.cand .bar { height: 8px; background: var(--cell); border-radius: 4px; overflow: hidden; }
+.cand .bar i { display: block; height: 100%; background: var(--verb); border-radius: 4px; transition: width 0.3s; }
+.cand.true .nm { font-weight: 600; color: var(--intu); }
+.cand.true .bar i { background: var(--intu); }
+.cand .pc { color: var(--muted); text-align: right; font-family: var(--font-mono); font-size: 0.78rem; }
+.meter { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+.meter .bar { flex: 1; height: 8px; background: var(--cell); border-radius: 4px; overflow: hidden; }
+.meter .bar i { display: block; height: 100%; background: var(--aware); transition: width 0.3s; }
+.small { font-size: 0.82rem; color: var(--muted); }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+th { font-weight: 500; color: var(--muted); font-size: 0.8rem; }
+td.num { font-family: var(--font-mono); }
+.good { color: var(--intu); font-weight: 600; }
+.bad { color: var(--heat); font-weight: 600; }
+.tot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.tot div { border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.tot .big { font-family: var(--font-mono); font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+.tot .small { margin-top: 2px; }
+
+.narr { font-size: 1.05rem; min-height: 5.5em; }
+.narr .step { font-size: 0.8rem; color: var(--muted); display: block; margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.notes ul { margin: 0; padding-left: 1.1em; color: var(--muted); font-size: 0.92rem; display: flex; flex-direction: column; gap: 6px; }
+.notes b { color: var(--ink); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .cand .bar i, .meter .bar i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>PlanSpell Explorer</h1>
+    <p class="lede">Two models read the same text one character at a time. A character's cost is how surprised the model was by it. Step through and see where the bits go, and what the planning model does differently.</p>
+    <span class="chip">Hand-written example numbers, not measured results</span>
+  </header>
+
+  <section aria-label="Scenario">
+    <h2>Scenario</h2>
+    <div class="row" id="scen"></div>
+  </section>
+
+  <section class="card" aria-label="Character costs">
+    <h2>Cost per character, in bits</h2>
+    <p class="ctx" id="ctx"></p>
+    <div class="strip">
+      <div class="lab"><span>Plain transformer</span><span id="plainSum"></span></div>
+      <div class="cells" id="plainCells"></div>
+    </div>
+    <div class="strip">
+      <div class="lab"><span>PlanSpell</span><span id="planSum"></span></div>
+      <div class="cells" id="planCells"></div>
+      <div class="markrow" id="marks"></div>
+    </div>
+    <div class="legend">
+      <span><i style="background: var(--cell)"></i>cheap</span>
+      <span><i style="background: var(--heat)"></i>expensive</span>
+      <span><i style="background: var(--verb)"></i>plan written</span>
+      <span><i style="background: var(--heat)"></i>plan thrown away and rewritten</span>
+    </div>
+    <div class="nav">
+      <button id="prev">Previous</button>
+      <button id="next">Next character</button>
+      <button id="play" aria-pressed="false">Play</button>
+      <button id="reset">Reset</button>
+    </div>
+  </section>
+
+  <section class="narr card" aria-live="polite" id="narr"></section>
+
+  <div class="grid2">
+    <section class="card" aria-label="What PlanSpell does now">
+      <h2>What PlanSpell does at this character</h2>
+      <div class="flow">
+        <div class="node aw" id="nAw"><strong>Awareness</strong>decides what runs</div>
+        <div class="node vb" id="nVb"><strong>Verbal tick</strong>writes the plan</div>
+        <div class="node it" id="nIt"><strong>Intuition tick</strong>spells the letter</div>
+      </div>
+      <p class="decision" id="decision"></p>
+      <h2>What the plan currently says</h2>
+      <div class="cands" id="cands"></div>
+      <div class="meter"><span>Trust in plan</span><div class="bar"><i id="trust"></i></div><span id="trustPc"></span></div>
+      <p class="small" style="margin-top: 8px">The plan is a vector the model keeps private. The candidate bars are an illustrative readout of it.</p>
+    </section>
+
+    <section class="card" aria-label="Cost of this character">
+      <h2>The bill for this character</h2>
+      <table>
+        <thead><tr><th></th><th>Probability on the true letter</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr><td>Plain</td><td class="num" id="pPlain"></td><td class="num" id="bPlain"></td></tr>
+          <tr><td>PlanSpell</td><td class="num" id="pPlan"></td><td class="num" id="bPlan"></td></tr>
+        </tbody>
+      </table>
+      <p class="small" style="margin-top: 8px">cost in bits = &minus;log<sub>2</sub>(probability)</p>
+      <div class="tot">
+        <div><div class="big" id="bpcPlain"></div><div class="small">Plain, bits per character so far</div></div>
+        <div><div class="big" id="bpcPlan"></div><div class="small">PlanSpell, bits per character so far</div></div>
+      </div>
+      <p class="small" style="margin-top: 12px" id="ticks"></p>
+    </section>
+  </div>
+
+  <section class="card notes" aria-label="What this does not show">
+    <h2>What this does not show</h2>
+    <ul>
+      <li><b>The numbers are invented</b> to show the shape of the idea. A real model has to be trained to find out whether any of this happens.</li>
+      <li><b>The first letter still costs bits.</b> Planning moves the uncertainty to the word boundary. It does not remove it.</li>
+      <li><b>A confident wrong plan can cost more than no plan.</b> Try the second scenario and compare the first letter.</li>
+      <li><b>Re-planning does not refund bits.</b> The cost of a character is fixed once it is scored. A new plan only helps the letters after it.</li>
+      <li><b>Compute is not measured.</b> The tick counts show how often each part runs, not real time or FLOPs.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+var SCENARIOS = [
+  {
+    name: "The plan is right",
+    ctx: "the quick brown fox jumps over the lazy dog. the quick brown ",
+    steps: [
+      { ch: "f", plain: 2.5, plan: 2.3, act: "plan", trust: 0.45, word: "fox", cands: [["fox", 0.55], ["frog", 0.15], ["fish", 0.10], ["other", 0.20]],
+        note: "A word is about to start. Awareness has no plan, so it runs a verbal tick, which reads the context and writes a plan. This first letter is still uncertain, so it costs real bits for both models." },
+      { ch: "o", plain: 0.6, plan: 0.2, act: "coast", trust: 0.7, word: "fox", cands: [["fox", 0.80], ["frog", 0.15], ["other", 0.05]],
+        note: "The letter matched the plan. Awareness lets the intuition tick run alone, reading the same plan. The plain model has to work out the word again from scratch." },
+      { ch: "x", plain: 0.3, plan: 0.1, act: "coast", trust: 0.9, word: "fox", cands: [["fox", 0.97], ["other", 0.03]],
+        note: "Spelling the rest of a planned word is checking, not guessing. The letter is nearly free." },
+      { ch: "␣", plain: 0.8, plan: 0.6, act: "coast", trust: 0.85, word: "fox", cands: [["fox", 1.00]],
+        note: "The word is complete and the plan is used up. Whether a space or punctuation follows is a small, ordinary prediction for both models." },
+      { ch: "j", plain: 3.4, plan: 3.2, act: "plan", trust: 0.5, word: "jumps", cands: [["jumps", 0.60], ["jumped", 0.10], ["just", 0.10], ["other", 0.20]],
+        note: "A new word starts, so Awareness fires another verbal tick. The earlier quick brown fox sentence gives the plan a good guess. The first letter is still the expensive part." },
+      { ch: "u", plain: 1.0, plan: 0.5, act: "coast", trust: 0.75, word: "jumps", cands: [["jumps", 0.82], ["jumped", 0.12], ["other", 0.06]],
+        note: "Autopilot again. The plan narrows as letters match." },
+      { ch: "m", plain: 0.5, plan: 0.15, act: "coast", trust: 0.88, word: "jumps", cands: [["jumps", 0.92], ["jumped", 0.07], ["other", 0.01]],
+        note: "One verbal tick has covered several letters so far." },
+      { ch: "p", plain: 0.3, plan: 0.1, act: "coast", trust: 0.92, word: "jumps", cands: [["jumps", 0.93], ["jumped", 0.07]],
+        note: "Plain and planned costs are both small here. Most of the gap between the models is made earlier in the word." },
+      { ch: "s", plain: 0.4, plan: 0.2, act: "coast", trust: 0.9, word: "jumps", cands: [["jumps", 0.93], ["jumped", 0.07]],
+        note: "The sentence ends. Totals: the planning model saved bits on word interiors and ran its verbal tick twice instead of re-deriving the word nine times." }
+    ],
+    start: 4
+  },
+  {
+    name: "The plan is wrong",
+    ctx: "the quick brown fox jumps over the lazy ",
+    steps: [
+      { ch: "c", plain: 4.2, plan: 5.0, act: "plan", trust: 0.7, word: "cat", cands: [["dog", 0.70], ["cat", 0.10], ["fox", 0.05], ["other", 0.15]],
+        note: "The phrase is famous, so the plan expects dog and Awareness trusts it. The text says cat. The true letter gets little probability and the cost is high. The planning model pays more than the plain one here, because it committed harder." },
+      { ch: "a", plain: 1.5, plan: 0.9, act: "replan", trust: 0.35, word: "cat", cands: [["cat", 0.50], ["car", 0.20], ["can", 0.15], ["other", 0.15]],
+        note: "Surprise spiked at the first letter. Awareness throws the plan away and runs the verbal tick again, now with c in context and with the old plan as extra input. The 5.0 bits are already paid. The new plan helps from here on." },
+      { ch: "t", plain: 0.5, plan: 0.2, act: "coast", trust: 0.75, word: "cat", cands: [["cat", 0.80], ["car", 0.15], ["other", 0.05]],
+        note: "The new plan holds. Back to autopilot." },
+      { ch: "␣", plain: 0.7, plan: 0.5, act: "coast", trust: 0.8, word: "cat", cands: [["cat", 1.00]],
+        note: "Net result for this phrase: roughly break-even. A wrong plan eats most of what a right plan saves. How often the plans are right decides whether the whole idea pays off." }
+    ],
+    start: 1
+  }
+];
+
+var TICK_MS = 1500;
+var sc = 0, idx = 0, timer = null;
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function fmtBits(b) { return b.toFixed(2); }
+function fmtP(b) { var p = Math.pow(2, -b); return p >= 0.1 ? p.toFixed(2) : p.toFixed(3); }
+
+function buildScenarioButtons() {
+  var box = $("scen"); box.textContent = "";
+  SCENARIOS.forEach(function (s, i) {
+    var b = el("button", null, s.name); b.id = "scen" + i; b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () { setScenario(i); });
+    box.appendChild(b);
+  });
+}
+
+function setScenario(i) {
+  stop(); sc = i; idx = SCENARIOS[i].start;
+  SCENARIOS.forEach(function (s, k) { $("scen" + k).setAttribute("aria-pressed", String(k === i)); });
+  var S = SCENARIOS[i], n = S.steps.length;
+  ["plainCells", "planCells", "marks"].forEach(function (id) { $(id).textContent = ""; $(id).style.setProperty("--n", n); });
+  S.steps.forEach(function (st, k) {
+    ["plainCells", "planCells"].forEach(function (id) {
+      var c = el("div", "cell");
+      c.appendChild(el("span", "c", st.ch));
+      c.appendChild(el("span", "b", ""));
+      c.addEventListener("click", function () { stop(); idx = k; render(); });
+      $(id).appendChild(c);
+    });
+    $("marks").appendChild(el("div", "mark"));
+  });
+  render();
+}
+
+function render() {
+  var S = SCENARIOS[sc], steps = S.steps, st = steps[idx];
+  var ctx = $("ctx"); ctx.textContent = "";
+  ctx.appendChild(document.createTextNode("…" + S.ctx));
+  var cur = el("b", null, "▍"); ctx.appendChild(cur);
+  ctx.appendChild(document.createTextNode("  ← next character to be scored"));
+
+  var sumPlain = 0, sumPlan = 0, verbal = 0;
+  steps.forEach(function (s, k) {
+    var scored = k <= idx;
+    if (scored) { sumPlain += s.plain; sumPlan += s.plan; if (s.act !== "coast") verbal++; }
+    [["plainCells", s.plain], ["planCells", s.plan]].forEach(function (pair) {
+      var c = $(pair[0]).children[k];
+      c.className = "cell" + (scored ? " scored" : " future") + (k === idx ? " now" : "");
+      c.style.setProperty("--h", scored ? Math.min(pair[1] / 4, 1) * 0.85 : 0);
+      c.lastChild.textContent = scored ? fmtBits(pair[1]) : "";
+      c.setAttribute("role", "button"); c.setAttribute("tabindex", "0");
+      c.setAttribute("aria-label", "Character " + s.ch + ", step " + (k + 1));
+    });
+    var m = $("marks").children[k];
+    m.className = "mark" + (scored && s.act === "plan" ? " plan" : scored && s.act === "replan" ? " replan" : "");
+    m.textContent = scored && s.act === "plan" ? "plan" : scored && s.act === "replan" ? "re-plan" : "";
+  });
+  var count = idx + 1;
+  $("plainSum").textContent = fmtBits(sumPlain) + " bits so far";
+  $("planSum").textContent = fmtBits(sumPlan) + " bits so far";
+
+  $("narr").textContent = "";
+  $("narr").appendChild(el("span", "step", "Character " + (idx + 1) + " of " + steps.length + ", scoring “" + (st.ch === "␣" ? "space" : st.ch) + "”"));
+  $("narr").appendChild(el("p", null, st.note));
+
+  $("nAw").className = "node aw on";
+  $("nVb").className = "node vb" + (st.act !== "coast" ? " on" : "");
+  $("nIt").className = "node it on";
+  $("decision").textContent = st.act === "plan"
+    ? "A new word is starting and there is no plan. Run a verbal tick, then let intuition spell."
+    : st.act === "replan"
+      ? "The last letter contradicted the plan and surprise is high. Discard the plan, run the verbal tick again."
+      : "The last letter matched the plan and surprise is low. Autopilot: only the intuition tick runs.";
+
+  var cb = $("cands"); cb.textContent = "";
+  st.cands.forEach(function (c) {
+    var r = el("div", "cand" + (c[0] === st.word ? " true" : ""));
+    r.appendChild(el("span", "nm", c[0]));
+    var bar = el("span", "bar"); var fill = el("i"); fill.style.width = Math.round(c[1] * 100) + "%"; bar.appendChild(fill); r.appendChild(bar);
+    r.appendChild(el("span", "pc", Math.round(c[1] * 100) + "%"));
+    cb.appendChild(r);
+  });
+  cb.appendChild(el("p", "small", "Teal marks the word the text really contains: " + st.word));
+  $("trust").style.width = Math.round(st.trust * 100) + "%";
+  $("trustPc").textContent = Math.round(st.trust * 100) + "%";
+
+  $("pPlain").textContent = fmtP(st.plain); $("bPlain").textContent = fmtBits(st.plain) + " bits";
+  $("pPlan").textContent = fmtP(st.plan); $("bPlan").textContent = fmtBits(st.plan) + " bits";
+  $("bPlan").className = "num " + (st.plan < st.plain ? "good" : st.plan > st.plain ? "bad" : "");
+  $("bpcPlain").textContent = (sumPlain / count).toFixed(2);
+  $("bpcPlan").textContent = (sumPlan / count).toFixed(2);
+  $("ticks").textContent = "Passes so far. Plain: " + count + " full passes, one per character. PlanSpell: " + verbal + " verbal tick" + (verbal === 1 ? "" : "s") + " and " + count + " intuition ticks.";
+
+  $("prev").disabled = idx === 0;
+  $("next").disabled = idx === steps.length - 1;
+}
+
+function stop() { if (timer) { clearInterval(timer); timer = null; } $("play").setAttribute("aria-pressed", "false"); $("play").textContent = "Play"; }
+function go(d) { var n = SCENARIOS[sc].steps.length; idx = Math.max(0, Math.min(n - 1, idx + d)); render(); }
+$("prev").addEventListener("click", function () { stop(); go(-1); });
+$("next").addEventListener("click", function () { stop(); go(1); });
+$("reset").addEventListener("click", function () { stop(); idx = 0; render(); });
+$("play").addEventListener("click", function () {
+  if (timer) { stop(); return; }
+  if (idx >= SCENARIOS[sc].steps.length - 1) idx = 0;
+  render();
+  $("play").setAttribute("aria-pressed", "true"); $("play").textContent = "Pause";
+  timer = setInterval(function () {
+    if (idx >= SCENARIOS[sc].steps.length - 1) { stop(); return; }
+    go(1);
+  }, TICK_MS);
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "ArrowRight") { stop(); go(1); }
+  else if (e.key === "ArrowLeft") { stop(); go(-1); }
+  else if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("cell")) {
+    var kids = Array.prototype.slice.call(e.target.parentNode.children); stop(); idx = kids.indexOf(e.target); render(); e.preventDefault();
+  }
+});
+buildScenarioButtons();
+setScenario(0);
+</script>
+
+</body></html>

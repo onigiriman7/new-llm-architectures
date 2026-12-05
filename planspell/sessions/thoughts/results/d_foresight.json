@@ -1,0 +1,22 @@
+{
+ "trouble_share": 0.3123046875,
+ "alone": {
+  "entropy": 0.854164573220832,
+  "surprise_now": 0.5386783821722967,
+  "size_of_d": 0.5998880990637767
+ },
+ "d_size_with_surprise_now": 0.6027416601346619,
+ "gate": {
+  "pass": false
+ },
+ "adds": {
+  "without_d": 0.861270436568782,
+  "with_d": 0.8606054589417055,
+  "pass": false
+ },
+ "foresight": {
+  "without_d": 0.5844469768451386,
+  "with_d": 0.6970173189611009,
+  "pass": true
+ }
+}

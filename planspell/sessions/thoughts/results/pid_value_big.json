@@ -1,0 +1,40 @@
+{
+ "normal": {
+  "bits": 2.051898956298828,
+  "feeling_bits": 3.090773582458496,
+  "feeling_bits_later_letters": 2.5336344242095947,
+  "looks": 2.3695068359375
+ },
+ "without_P": {
+  "bits": 2.496826410293579,
+  "feeling_bits": 5.155737400054932,
+  "feeling_bits_later_letters": 4.874039649963379,
+  "looks": 2.669647216796875,
+  "cost": 0.444927453994751,
+  "feeling_cost": 2.0649638175964355
+ },
+ "without_I": {
+  "bits": 2.164120674133301,
+  "feeling_bits": 3.2746028900146484,
+  "feeling_bits_later_letters": 2.5683257579803467,
+  "looks": 2.39111328125,
+  "cost": 0.11222171783447266,
+  "feeling_cost": 0.18382930755615234
+ },
+ "without_D": {
+  "bits": 2.3471579551696777,
+  "feeling_bits": 5.8963165283203125,
+  "feeling_bits_later_letters": 6.094390869140625,
+  "looks": 2.673675537109375,
+  "cost": 0.2952589988708496,
+  "feeling_cost": 2.8055429458618164
+ },
+ "without_P_I_D": {
+  "bits": 3.5491416454315186,
+  "feeling_bits": 18.720298767089844,
+  "feeling_bits_later_letters": 20.239948272705078,
+  "looks": 2.92523193359375,
+  "cost": 1.4972426891326904,
+  "feeling_cost": 15.629525184631348
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "reach": {
+  "reach_on_repeated": 0.0006064794724807143,
+  "reach_on_random": 0.0006062653847038746,
+  "passed": false,
+  "plan_spelling_loss": 0.003448527306318283,
+  "final_bits": 4.731871604919434
+ },
+ "compute": {
+  "units": {
+   "base": 4.340909090909091,
+   "wait_decision": 0.04811789772727273,
+   "attend": 1.09375,
+   "reason": 1.2709517045454546
+  },
+  "units_with_no_thinking": 4.485262784090909,
+  "left_for_thinking_at_budget_5": 0.5147372159090908,
+  "attends_per_byte_at_budget_5": 0.47061688311688304,
+  "extra_cost_of_4_candidates": 0.04545454545454586
+ },
+ "speed": {
+  "seconds_per_step": {
+   "read": 1.0210174918174744,
+   "reason": 1.1223722696304321,
+   "choose": 1.0863837599754333
+  },
+  "params": 2895722
+ }
+}

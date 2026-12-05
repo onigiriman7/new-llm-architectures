@@ -1,0 +1,155 @@
+{
+ "dev": "dev-B",
+ "models": {
+  "B4_s0": 2.2215688228607178,
+  "B4_s1": 2.1444809436798096,
+  "B4_s2": 2.2863237857818604,
+  "B5_s0": 2.1248486042022705,
+  "B5_s1": 2.080087423324585,
+  "B5_s2": 2.0745737552642822,
+  "B6_s0": 2.1066651344299316,
+  "B6_s1": 2.049452543258667
+ },
+ "session1": {
+  "total_savings_bits_per_byte": 0.13939975202083588,
+  "bpc_small": 2.2174572944641113,
+  "bpc_big": 2.0780587196350098,
+  "classes": {
+   "word1": {
+    "byte_share": 0.13494601911203868,
+    "savings_share": 0.07649408280849457,
+    "ratio": 0.5668494951672898,
+    "small_bits_per_byte": 4.499711513519287,
+    "big_bits_per_byte": 4.4206929206848145,
+    "savings_bits_per_byte": 0.07901867479085922
+   },
+   "word_later": {
+    "byte_share": 0.5500277835451803,
+    "savings_share": 0.8300890922546387,
+    "ratio": 1.5091766581395858,
+    "small_bits_per_byte": 2.0280473232269287,
+    "big_bits_per_byte": 1.8176686763763428,
+    "savings_bits_per_byte": 0.21037885546684265
+   },
+   "space_punct": {
+    "byte_share": 0.2412755867648712,
+    "savings_share": 0.08585065603256226,
+    "ratio": 0.35581990363668975,
+    "small_bits_per_byte": 1.4583673477172852,
+    "big_bits_per_byte": 1.4087661504745483,
+    "savings_bits_per_byte": 0.04960120469331741
+   },
+   "markup": {
+    "byte_share": 0.04400321481020978,
+    "savings_share": -0.002172193955630064,
+    "ratio": -0.049364437689358644,
+    "small_bits_per_byte": 0.45781004428863525,
+    "big_bits_per_byte": 0.4646914005279541,
+    "savings_bits_per_byte": -0.006881390232592821
+   },
+   "digit": {
+    "byte_share": 0.022091618890570437,
+    "savings_share": 0.005645161494612694,
+    "ratio": 0.2555340793527028,
+    "small_bits_per_byte": 3.856837749481201,
+    "big_bits_per_byte": 3.821216344833374,
+    "savings_bits_per_byte": 0.035621386021375656
+   },
+   "nonascii": {
+    "byte_share": 0.007655776877129521,
+    "savings_share": 0.00409244978800416,
+    "ratio": 0.5345570872408437,
+    "small_bits_per_byte": 4.903522968292236,
+    "big_bits_per_byte": 4.829005718231201,
+    "savings_bits_per_byte": 0.07451712340116501
+   }
+  },
+  "primary_ratio_word1": 0.5668494951672898,
+  "answer": "No"
+ },
+ "session1_robustness": {
+  "pair_s0": 0.605749905907204,
+  "pair_s1": 0.6164158964381372,
+  "step_4_to_5": 0.6603291858029146,
+  "step_5_to_6": -0.20200128843092935
+ },
+ "session2": {
+  "n_candidates": 1850313,
+  "n_sites": 92516,
+  "surprise": {
+   "savings_bits": 75267.78125,
+   "served_bytes": 335630,
+   "savings_per_served_byte": 0.22425820471948277
+  },
+  "uncertainty": {
+   "savings_bits": 89985.8671875,
+   "served_bytes": 484014,
+   "savings_per_served_byte": 0.1859158354665361
+  },
+  "blt_next": {
+   "savings_bits": 69219.671875,
+   "served_bytes": 234102,
+   "savings_per_served_byte": 0.2956816766836678
+  },
+  "random": {
+   "savings_bits": 38019.1087890625,
+   "savings_bits_sd": 523.9584275611667,
+   "served_bytes": 308954.1,
+   "savings_per_served_byte": 0.12305746642968163
+  },
+  "surprise_over_random": 1.9797355500256586,
+  "surprise_over_uncertainty": 0.8364400277786677,
+  "surprise_savings_bits_per_text_byte": 0.030110954657814337,
+  "answer": "Partly",
+  "session4_powered": true
+ },
+ "session2_same_seed_reference": {
+  "n_candidates": 1850313,
+  "n_sites": 92516,
+  "surprise": {
+   "savings_bits": 91906.125,
+   "served_bytes": 345884,
+   "savings_per_served_byte": 0.26571372194146015
+  },
+  "uncertainty": {
+   "savings_bits": 112109.28125,
+   "served_bytes": 488940,
+   "savings_per_served_byte": 0.22929046764429173
+  },
+  "blt_next": {
+   "savings_bits": 70195.390625,
+   "served_bytes": 231391,
+   "savings_per_served_byte": 0.30336266589884653
+  },
+  "random": {
+   "savings_bits": 51735.94375,
+   "savings_bits_sd": 592.724569078614,
+   "served_bytes": 308954.1,
+   "savings_per_served_byte": 0.16745511307343067
+  },
+  "surprise_over_random": 1.776446283537642,
+  "surprise_over_uncertainty": 0.8197905113230757,
+  "surprise_savings_bits_per_text_byte": 0.036767141487253775,
+  "answer": "Partly",
+  "session4_powered": true
+ },
+ "session2_site_classes": {
+  "surprise": {
+   "word1": 0.3850252929223053,
+   "word_later": 0.5291084785334429,
+   "space_punct": 0.0,
+   "markup": 0.0005080202343378442,
+   "digit": 0.06130831423753729,
+   "nonascii": 0.02404989407237667
+  },
+  "uncertainty": {
+   "word1": 0.8700765273033854,
+   "word_later": 0.022525833369363136,
+   "space_punct": 0.0,
+   "markup": 5.404470578062173e-05,
+   "digit": 0.056887457304682434,
+   "nonascii": 0.05045613731678845
+  }
+ },
+ "session2_site_overlap_surprise_uncertainty": 0.15385446841627395
+}

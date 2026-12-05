@@ -1,0 +1,25 @@
+fcea6aa3c9632b88b9bd28e5ca2cba0a603ba14848edde04f80592ac9dcca4f5  docs/first_test.md
+7e3bbd40244caadc11a792cc4b21d7c5e5b490faee070cb4f2c078347244acf0  docs/first_test_reasons.md
+4a5f68dde175d3feec9623f049e3fd40e786ad4945fa95261f4c3decfc744414  src/common.py
+bbb2e4e7ee34c78fc809181a3f0660f86df9d6825614e8d9c982e0202ee6a788  src/leak_test.py
+ef3aad198d2f0587ff9118e9fce86f0ffe8ad2fb36a057728fa180c39f0a9434  src/model.py
+471bd3537d55f854641cac6b1d39b2229b49f45de5d7d87e56ad682ac316b685  src/model_stage_a.py
+6abec9dfe475960dfebfbebede02802b269c5b10582be76238b700cbd9024169  src/run_session1.py
+76d6ddde7d834ca28229423d7a5ee9c27c98021924ff0d427427e98d299a3045  src/train.py
+Wed Dec  2 09:07:53 JST 2026
+
+Note added 09:20 JST, before any validation dump existed:
+- Session 2 detail fixed in src/analyze_s1_s2.py: sites are chosen with the 4-layer seed-2 model, and savings are
+  measured with the other seeds (4-layer seeds 0,1 minus 6-layer seeds 0,1), so that the small model's own noise
+  at the chosen byte cannot inflate the savings after it. A same-seed version is reported for reference only.
+- "Uncertain beforehand" = entropy of the small model's prediction for byte t (made before seeing t).
+  BLT's own rule (entropy of the prediction for byte t+1) is reported as an extra, exploratory trigger.
+- "5% of mid-word bytes" = exactly the top 5% of candidate bytes in dev-B by each score.
+- Mid-word candidate = a byte that is not space-like. A site serves the bytes after it up to and including
+  the next space-like byte.
+- Session 1 byte classes: src/common.py tag_bytes (markup = inside <...> or &entity;).
+25ad5cb6eee859388f1416fe46470b037c47e184cfb305bfb428ae8e092c3ae8  src/analyze_s1_s2.py
+4a5f68dde175d3feec9623f049e3fd40e786ad4945fa95261f4c3decfc744414  src/common.py
+
+Correction added 2026-12-02: the note above headed '09:20 JST' carried a guessed time. The file was last written at 09:08:55 JST,
+still before the first validation dump (09:52:51 JST).

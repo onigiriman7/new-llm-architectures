@@ -1,0 +1,28 @@
+{
+ "attend": {
+  "rows": 36757,
+  "mean_gain_bits": 0.039306316524744034,
+  "r_squared": {
+   "everything": -0.057915568351745605,
+   "no_memory": 0.04259490966796875,
+   "no_long_memory": -0.04794204235076904,
+   "no_position": -0.029380440711975098,
+   "signals_only": 0.00989001989364624,
+   "signals_and_position": 0.0330967903137207,
+   "surprise_and_uncertainty": 0.005867421627044678
+  }
+ },
+ "reason": {
+  "rows": 36733,
+  "mean_gain_bits": -0.0006963555933907628,
+  "r_squared": {
+   "everything": -0.025314688682556152,
+   "no_memory": -0.022582292556762695,
+   "no_long_memory": -0.04087519645690918,
+   "no_position": -0.06239652633666992,
+   "signals_only": -0.010938167572021484,
+   "signals_and_position": -0.007884502410888672,
+   "surprise_and_uncertainty": -0.002834916114807129
+  }
+ }
+}

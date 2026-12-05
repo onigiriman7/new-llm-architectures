@@ -1,0 +1,20 @@
+{
+ "config": {
+  "width": 192,
+  "heads": 4,
+  "layers": 3,
+  "context": 64,
+  "neurons": 128,
+  "history": 4,
+  "neuron_hidden": 8,
+  "pairs": 128,
+  "ticks": 4,
+  "threshold": 0.9
+ },
+ "steps": 1100,
+ "batch": 32,
+ "bytes_seen": 2252800,
+ "plain_layers": 4,
+ "plain_dev_a_bits": 2.6698813438415527,
+ "parameters": 1886915
+}

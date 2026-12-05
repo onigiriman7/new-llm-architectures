@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlanSpell, the big picture</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;700&display=swap">
+<style>
+/* VOICE work: a technical explainer for the person running the study
+   IDEA an atlas plate: one byte strip across the page; every byte gets the same budget, coloured by who gets the extra unit
+   PICTURE the same sentence under five allocators: equal towers, different top units
+   COLOUR deep sea ground in both themes; sky = perception, mint = intuition, pink = reasoning, slate = shared base
+   TYPE Hanken Grotesk light for titles, regular for text
+   LAYOUT title band, full-width strip, then bands: parts, curriculum, rivals, hypotheses, tests, results */
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f2f52;--line:rgba(143,211,255,.22);--ink:#fff;--mute:#b9cbe0;--P:#8fd3ff;--I:#7be0b0;--R:#ff5c8a;--base:#36597f;--plain:#6f8fb3;--warn:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.alt{background:var(--panel)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-weight:500;font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h3{font-weight:700;font-size:17px;margin:0 0 4px}
+p{margin:0 0 10px;max-width:68ch}
+.mute{color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+.lede{font-size:18px;color:var(--mute);max-width:64ch}
+b.w{color:var(--ink)}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--P);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:99px;border:1px solid var(--line)}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--panel);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 10px}
+.tabs button{font:inherit;font-size:15px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.tabs button:hover{border-color:var(--P)}
+.tabs button:focus-visible{outline:2px solid var(--P);outline-offset:2px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:6px 0 10px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.wrapfig{overflow-x:auto}
+.fig{position:relative;height:300px;min-width:620px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:12px;margin-top:12px}
+.readout>div{border-top:1px solid var(--line);padding-top:8px}
+.big{font-size:clamp(24px,3vw,32px);font-weight:300;line-height:1.15}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.parts{display:grid;gap:8px}
+.part{border-left:3px solid var(--base);padding:6px 0 6px 12px;cursor:pointer;border-radius:2px}
+.part.on{background:rgba(143,211,255,.08)}
+.part:focus-visible{outline:2px solid var(--P)}
+svg text{font-family:"Hanken Grotesk",sans-serif}
+.phases{display:grid;grid-template-columns:30fr 30fr 40fr;gap:4px;margin:14px 0 8px}
+.ph{border-radius:8px;padding:12px;background:var(--bg);border:1px solid var(--line)}
+.ph .chips{display:flex;gap:4px;margin:8px 0}
+.chip{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;color:#062033}
+@media(max-width:600px){.phases{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:14px}
+tr.ps td{background:rgba(255,92,138,.08)}
+.scroll{overflow-x:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--panel)}
+.alt .card{background:var(--bg)}
+.tag{display:inline-block;font-size:13px;font-weight:500;padding:2px 9px;border-radius:99px;margin-bottom:8px;white-space:nowrap}
+.t-done{background:var(--I);color:#002b18}.t-next{background:var(--R);color:#2a0a14}.t-pend{border:1px solid var(--line);color:var(--mute)}
+.road{list-style:none;margin:0;padding:0}
+.road li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;position:relative;padding-bottom:16px}
+.road li::before{content:"";position:absolute;left:21px;top:34px;bottom:0;width:2px;background:var(--line)}
+.road li:last-child::before{display:none}
+.dot{width:44px;height:34px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:15px;border:1px solid var(--line)}
+.dot.done{background:var(--I);color:#002b18;border-color:var(--I)}
+.dot.next{border:2px solid var(--R);color:var(--R)}
+.road .q{font-weight:500;font-size:17px}
+.road .why{color:var(--mute);font-size:15px}
+.road .out{font-size:15px}
+.gate{font-size:15px;color:var(--warn)}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.4em;gap:10px;align-items:center;font-size:15px}
+.bars{display:grid;gap:3px}
+.bar{height:10px;border-radius:3px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{border-left:3px solid var(--warn);padding:8px 12px;background:rgba(255,210,122,.07);border-radius:2px;margin-top:14px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none;width:7.5em}.row{grid-template-columns:7em minmax(0,1fr) 4em}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:12px">
+<div class="in">
+<h1>PlanSpell: an awareness that decides where each byte's extra compute goes</h1>
+<p class="lede">Perception, intuition and reasoning run at every byte. Each byte also gets <b class="w">one extra unit</b> of compute, the same as a plain transformer with one more layer. Awareness gives that unit to whichever part needs it most right now, using its memory of what all three have been doing. That choice is the whole bet: it has to beat a plain transformer at the same cost on enwik8.</p>
+</div>
+</header>
+<nav class="scroll" aria-label="Sections">
+<a href="#strip-s">Same budget, different focus</a><a href="#parts">The parts</a><a href="#curriculum">How it learns</a><a href="#rivals">Against close rivals</a><a href="#hypotheses">Hypotheses</a><a href="#tests">Tests and why</a><a href="#results">Results so far</a>
+</nav>
+
+<section class="band" id="strip-s">
+<div class="in">
+<h2>Every byte gets the same budget. What differs is who gets the extra unit.</h2>
+<div class="key"><span><i style="background:var(--base)"></i>shared base (4 units)</span><span><i style="background:var(--plain)"></i>plain extra layer</span><span><i style="background:var(--P)"></i>perception: look elsewhere</span><span><i style="background:var(--I)"></i>intuition: finish the known word</span><span><i style="background:var(--R)"></i>reasoning: change the plan</span></div>
+<div class="tabs" id="tabs" role="group" aria-label="Allocator"></div>
+<div class="wrapfig"><div class="fig"><svg id="strip" role="img" aria-label="Units of compute at each byte, coloured by which part gets the extra unit under the chosen allocator"></svg></div></div>
+<div class="readout">
+<div><div class="small">Who decides</div><div id="who"></div></div>
+<div><div class="small">At the selected byte</div><div id="sel" class="big">Tap a byte</div><div id="seltxt" class="small"></div></div>
+</div>
+<p class="small" style="margin-top:10px">Illustrative sentence and choices; nothing here is measured. Words above the bars are the active plan.</p>
+</div>
+</section>
+
+<section class="band alt" id="parts">
+<div class="in grid2">
+<figure style="margin:0">
+<svg viewBox="0 0 560 400" role="img" aria-label="Awareness reads short and long term memory of three parts and gives one extra unit to perception, intuition or reasoning; all three keep running at their base level" style="width:100%;height:auto;color:var(--ink)">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<g font-size="14" fill="currentColor">
+<rect data-p="3" x="150" y="16" width="260" height="58" rx="10" fill="var(--warn)"/><text x="280" y="41" text-anchor="middle" font-weight="700" fill="#2a1d00">Awareness</text><text x="280" y="61" text-anchor="middle" font-size="13" fill="#2a1d00">picks one part per tick</text>
+<rect data-p="4" x="430" y="16" width="112" height="58" rx="10" fill="none" stroke="var(--warn)" stroke-width="2"/><text x="486" y="41" text-anchor="middle" font-weight="700">Memory</text><text x="486" y="61" text-anchor="middle" font-size="12">short + long</text>
+<rect data-p="0" x="18" y="150" width="160" height="150" rx="10" fill="none" stroke="var(--P)" stroke-width="2"/><rect x="30" y="250" width="136" height="38" rx="6" fill="var(--base)"/><rect x="30" y="204" width="136" height="38" rx="6" fill="var(--P)"/><text x="98" y="178" text-anchor="middle" font-weight="700">Perception</text><text x="98" y="228" text-anchor="middle" font-size="12" fill="#062033">extra steered read</text><text x="98" y="274" text-anchor="middle" font-size="12">trunk, always</text>
+<rect data-p="1" x="200" y="150" width="160" height="150" rx="10" fill="none" stroke="var(--I)" stroke-width="2"/><rect x="212" y="250" width="136" height="38" rx="6" fill="var(--base)"/><rect x="212" y="204" width="136" height="38" rx="6" fill="var(--I)"/><text x="280" y="178" text-anchor="middle" font-weight="700">Intuition</text><text x="280" y="228" text-anchor="middle" font-size="12" fill="#062033">extra spelling block</text><text x="280" y="274" text-anchor="middle" font-size="12">spelling, always</text>
+<rect data-p="2" x="382" y="150" width="160" height="150" rx="10" fill="none" stroke="var(--R)" stroke-width="2"/><rect x="394" y="250" width="136" height="38" rx="6" fill="var(--base)"/><rect x="394" y="204" width="136" height="38" rx="6" fill="var(--R)"/><text x="462" y="178" text-anchor="middle" font-weight="700">Reasoning</text><text x="462" y="228" text-anchor="middle" font-size="12" fill="#2a0a14">rescore, switch plan</text><text x="462" y="274" text-anchor="middle" font-size="12">plan carried, always</text>
+<rect x="18" y="340" width="524" height="44" rx="8" fill="none" stroke="var(--line)"/><text x="280" y="367" text-anchor="middle">p(next byte) → cost in bits</text>
+</g>
+<g stroke="currentColor" stroke-width="1.5" fill="none" marker-end="url(#ar)">
+<path d="M220 74L110 148"/><path d="M280 74V148"/><path d="M340 74L450 148"/><path d="M430 45H412"/><path d="M280 300V338"/><path d="M382 225H362"/><path d="M178 225H198"/>
+</g>
+<g stroke="var(--warn)" stroke-width="1.2" fill="none" stroke-dasharray="4 4"><path d="M98 150C98 110 500 120 500 76"/><path d="M462 150V76"/></g>
+<g font-size="12" fill="var(--mute)"><text x="120" y="108">one extra unit</text><text x="286" y="112">to one part</text><text x="300" y="138">activity history</text><text x="364" y="218">plan</text><text x="182" y="218">reads</text></g>
+</svg>
+<figcaption class="small">All three parts always run at their base level. Awareness only decides where the one extra unit goes, so focusing on one part means less for the others.</figcaption>
+</figure>
+<div>
+<h2>Three parts that always run, and one that chooses</h2>
+<p class="mute">Select a part to highlight it in the drawing.</p>
+<div class="parts" id="partlist"></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="curriculum">
+<div class="in">
+<h2>It learns the way people learn a language: read, then shadow, then reason</h2>
+<p class="mute">Nothing is frozen. The phases only decide which parts awareness may focus on. Test T6 checks this order against learning everything at once and against the reverse order.</p>
+<div class="phases">
+<div class="ph"><h3>Read · first 30%</h3><div class="chips"><span class="chip" style="background:var(--P)">P</span></div><div class="small">Learn to scan the text properly: where to look.</div></div>
+<div class="ph"><h3>Shadow · next 30%</h3><div class="chips"><span class="chip" style="background:var(--P)">P</span><span class="chip" style="background:var(--I)">I</span></div><div class="small">Learn to imitate fluently: spell what is clearly coming.</div></div>
+<div class="ph"><h3>Reason · last 40%</h3><div class="chips"><span class="chip" style="background:var(--P)">P</span><span class="chip" style="background:var(--I)">I</span><span class="chip" style="background:var(--R)">R</span></div><div class="small">Learn grammar and logic: hold plans and switch them when they break.</div></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="rivals">
+<div class="in">
+<h2>Why it could beat a plain transformer, SpaceByte and BLT</h2>
+<p class="mute">No model can make enwik8 more predictable. At equal compute, the only way to win is to spend the extra work where it saves the most bits. Each rival answers "where" with a fixed recipe; PlanSpell learns "where" and also "what kind".</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Model</th><th>Extra compute goes to</th><th>Decided by</th><th>What PlanSpell adds</th></tr></thead>
+<tbody>
+<tr><td data-l="Model">Plain transformer</td><td data-l="Goes to">every byte, fixed mix of attention and MLP</td><td data-l="Decided by">nothing</td><td data-l="Adds">a per-byte choice of kind</td></tr>
+<tr><td data-l="Model">SpaceByte</td><td data-l="Goes to">an extra block after spaces</td><td data-l="Decided by">a fixed rule</td><td data-l="Adds">learned placement; three kinds of work</td></tr>
+<tr><td data-l="Model">BLT</td><td data-l="Goes to">a large model at patch starts</td><td data-l="Decided by">forecast uncertainty</td><td data-l="Adds">memory-based control; a choice of kind</td></tr>
+<tr><td data-l="Model">Mixture-of-Depths</td><td data-l="Goes to">a layer for chosen tokens</td><td data-l="Decided by">a learned router per layer</td><td data-l="Adds">routing between roles, with memory of all three</td></tr>
+<tr class="ps"><td data-l="Model"><b>PlanSpell v2</b></td><td data-l="Goes to">perception, intuition or reasoning, one per byte</td><td data-l="Decided by">awareness with short and long memory</td><td data-l="Adds">this row</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:8px">In the tests, SpaceByte and BLT are rebuilt as rules inside the same model: reasoning after spaces, or reasoning where the forecast is uncertain. They become exact, equal-compute controls.</p>
+</div>
+</section>
+
+<section class="band" id="hypotheses">
+<div class="in">
+<h2>Hypotheses: each link must hold for the next to matter</h2>
+<div class="cards" id="hyps"></div>
+</div>
+</section>
+
+<section class="band alt" id="tests">
+<div class="in grid2">
+<div>
+<h2>The tests, in order, and why each comes where it does</h2>
+<p class="mute">Cheap evidence first. Nothing expensive is built until the step before says it can pay.</p>
+<ol class="road" id="road"></ol>
+</div>
+<div class="card" style="position:sticky;top:80px">
+<h3>Rules for every test</h3>
+<table><tbody>
+<tr><td>Equal cost</td><td>Compared models use the same compute per byte at evaluation, within 3%, measured.</td></tr>
+<tr><td>Real effect</td><td>At least 0.01 bits per byte and twice the seed-to-seed spread, with every seed agreeing.</td></tr>
+<tr><td>No peeking</td><td>Thresholds and analysis scripts are fixed before results are read. The test set is used once, at the end.</td></tr>
+<tr><td>Noise check</td><td>In T2, the gain from picking the best byte-by-byte is compared with the same pick across seeds of one model, which is luck alone.</td></tr>
+</tbody></table>
+</div>
+</div>
+</section>
+
+<section class="band" id="results">
+<div class="in">
+<h2>Results so far: evidence for the intuition and reasoning roles</h2>
+<p class="mute">Plain transformers with 4, 5 and 6 layers scored 2.22, 2.09 and 2.08 bits per byte. Savings are what the extra two layers save at each byte, 0.14 bits per byte on average.</p>
+<div class="grid2" style="margin-top:14px">
+<div>
+<h3>Extra depth pays on the later letters of a word</h3>
+<div class="key"><span><i style="background:var(--base)"></i>share of the text</span><span><i style="background:var(--I)"></i>share of the savings</span><span>ratio on the right</span></div>
+<div class="rows" id="s1"></div>
+<p class="small" style="margin-top:10px">This is the intuition role: finishing a word once it is under way. First letters barely improved, from 4.50 to 4.42 bits.</p>
+</div>
+<div>
+<h3>The bytes after a surprise pay twice what random bytes do</h3>
+<div class="key"><span><i style="background:var(--R)"></i>savings on the rest of the word (thousand bits)</span><span><i style="background:var(--P)"></i>per byte covered</span></div>
+<div class="rows" id="s2"></div>
+<p class="small" style="margin-top:10px">This supports the reasoning role: when the guess breaks, more work pays. Forecast uncertainty did as well in total, so T3 includes a BLT-style rule as a control.</p>
+</div>
+</div>
+<div class="note"><b>Caveat:</b> these models are undertrained (about 2.2 bits per byte, where good ones reach about 1.1) and their seeds differ by up to 0.14. T1 retrains them 4× longer before anything is built on them.</div>
+</div>
+</section>
+
+<footer class="band small" style="padding-top:8px">SpaceByte: arXiv 2404.14408. BLT: arXiv 2412.09871. H-Net: arXiv 2507.07955. Mixture-of-Depths is recalled from 2024 work and should be checked before citing. Measured numbers: 2026-12-02 runs on enwik8 validation (dev-B, 2.5M bytes). Design: docs/design_v2.md. Tests: docs/test_plan_v2.md.</footer>
+
+<script>
+{
+const TXT="jumps over the lazy cat.".split("");
+const n=TXT.length,SP=[5,10,14,19,23],FIRST=[0,6,11,15,20];
+const CLR={X:"var(--plain)",P:"var(--P)",I:"var(--I)",R:"var(--R)"};
+const NAME={X:"plain extra layer",P:"perception",I:"intuition",R:"reasoning"};
+const mk=f=>TXT.map((_,i)=>f(i));
+const A=[
+ {name:"Plain transformer",f:mk(()=>"X"),plan:{},who:"Nobody. Every byte gets one more ordinary layer.",why:{}},
+ {name:"Always intuition",f:mk(()=>"I"),plan:{},who:"Nobody. A fixed choice: the best single kind, whatever it is (T2 finds it).",why:{}},
+ {name:"SpaceByte rule",f:mk(i=>SP.includes(i)?"R":"I"),plan:{5:"?",10:"?",14:"?",19:"?",23:"?"},who:"A fixed rule: reason after every space or punctuation mark.",why:{}},
+ {name:"BLT rule",f:mk(i=>[5,14,19,20].includes(i)?"R":"I"),plan:{},who:"A fixed rule: reason where the forecast is uncertain. It skips \"the\", which is predictable.",why:{}},
+ {name:"PlanSpell v2",f:mk(i=>[5,10,14,19,20].includes(i)?"R":i===15?"P":"I"),plan:{5:"over",10:"the",14:"lazy",19:"dog",20:"cat"},
+  who:"Awareness, from memory of all three parts. Mostly intuition inside words; reasoning when a word starts or the plan breaks; perception when the evidence is elsewhere.",
+  why:{15:"Perception: \"l\" starts a phrase seen earlier in the article, so look back for it.",19:"Reasoning: a new word is coming. Candidates: dog 0.62, cat 0.12, fox 0.08.",20:"Reasoning: \"c\" contradicts \"dog\". Rescored: cat 0.71, car 0.12. Switched to \"cat\".",5:"Reasoning: next word. Candidates: over 0.80, across 0.06.",10:"Reasoning: next word. Candidates: the 0.92.",14:"Reasoning: next word. Candidates: lazy 0.85, quick 0.03."}}
+];
+let cur=4,selI=20;
+const s=document.getElementById("strip"),tabs=document.getElementById("tabs");
+tabs.innerHTML=A.map((a,i)=>`<button type="button" id="tab${i}" aria-pressed="${i===cur}">${a.name}</button>`).join("");
+tabs.querySelectorAll("button").forEach((b,i)=>b.addEventListener("click",()=>{cur=i;tabs.querySelectorAll("button").forEach((x,j)=>x.setAttribute("aria-pressed",j===i));draw();}));
+const show=i=>{selI=i;const a=A[cur],k=a.f[i],ch=TXT[i]===" "?"space":`"${TXT[i]}"`;
+ document.getElementById("sel").textContent=`${ch}: 4 + 1 ${NAME[k]}`;
+ document.getElementById("seltxt").textContent=a.why[i]||(k==="I"?"Intuition: the word is under way, so finish it.":k==="X"?"An ordinary layer, the same at every byte.":k==="R"?"Reasoning: a rule fired here.":"");
+ s.querySelectorAll(".col").forEach(c=>c.setAttribute("stroke",+c.dataset.i===i?"#fff":"none"));};
+const draw=()=>{
+ const a=A[cur],W=s.clientWidth,H=s.clientHeight,padL=30,padR=8,top=40,bot=40,cw=(W-padL-padR)/n,u=(H-top-bot)/6;
+ let o="";
+ [0,4,5].forEach(k=>{const y=H-bot-k*u;o+=`<line x1="${padL}" x2="${W-padR}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${padL-8}" y="${y+4}" text-anchor="end" font-size="12" fill="var(--mute)">${k}</text>`;});
+ let active="";
+ TXT.forEach((ch,i)=>{const x=padL+i*cw+2,w=cw-4,yb=H-bot-4*u,yt=H-bot-5*u;
+  o+=`<rect x="${x}" y="${yb}" width="${w}" height="${4*u-2}" rx="3" fill="var(--base)"/>`;
+  o+=`<rect class="col" data-i="${i}" x="${x}" y="${yt}" width="${w}" height="${u-3}" rx="3" fill="${CLR[a.f[i]]}" stroke-width="2"/>`;
+  o+=`<text x="${x+w/2}" y="${H-bot+24}" text-anchor="middle" font-size="16" fill="var(--ink)">${ch===" "?"␣":ch}</text>`;
+  if(a.plan[i]!==undefined&&a.plan[i]!=="?"){active=a.plan[i];if(W>=560)o+=`<text x="${x+w/2}" y="${yt-10}" text-anchor="middle" font-size="12" fill="${i===20?"var(--R)":"var(--mute)"}">${active}</text>`;}
+  o+=`<rect class="hit" data-i="${i}" x="${padL+i*cw}" y="${top-20}" width="${cw}" height="${H-top+20}" fill="transparent" tabindex="0" aria-label="byte ${i+1}"/>`;});
+ o+=`<text x="${padL}" y="16" font-size="12" fill="var(--mute)">units of compute per byte (every byte: 5)</text>`;
+ s.innerHTML=o;
+ document.getElementById("who").textContent=a.who;
+ s.querySelectorAll(".hit").forEach(r=>{const f=()=>show(+r.dataset.i);r.addEventListener("mouseenter",f);r.addEventListener("focus",f);r.addEventListener("click",f);});
+ show(selI);
+};
+const ro=new ResizeObserver(draw);ro.observe(s);draw();
+
+const P=[["var(--P)","Perception","The trunk reads every byte, always. An extra unit is one more attention read with a query steered by awareness's memory, so the model can look somewhere new: an earlier name, an open tag, a repeated phrase."],
+["var(--I)","Intuition","The spelling layer predicts every byte, always, reading the active plan. An extra unit is one more block of depth for this prediction: the \"just finish the known word\" mode."],
+["var(--R)","Reasoning","Holds 4 plan candidates with scores and carries them forward, always. An extra unit rescores them against the context, refines the best and can switch the active plan to another candidate instead of starting over."],
+["var(--warn)","Awareness","Does no work itself. Each tick it gives the one extra unit to one part. It learns from the next-byte loss alone: blended choices early in training, a hard single choice by the end and at test time."],
+["var(--warn)","Memory","What awareness decides from: surprise, uncertainty, the plan's own guess against intuition's, summaries of each part's activity, and the last focus. A window of the last 8 ticks gives short-term memory; averages over about 10 and 100 bytes give long-term memory."]];
+const pl=document.getElementById("partlist"),rects=[...document.querySelectorAll("#parts rect[data-p]")];
+pl.innerHTML=P.map((p,i)=>`<div class="part" tabindex="0" role="button" data-i="${i}" style="border-left-color:${p[0]}"><h3>${p[1]}</h3><div class="mute" style="font-size:15px">${p[2]}</div></div>`).join("");
+const pick=i=>{pl.querySelectorAll(".part").forEach((d,j)=>d.classList.toggle("on",j===i));rects.forEach(r=>{const on=+r.dataset.p===i;r.setAttribute("stroke-width",on?"4":"2");if(r.getAttribute("fill")!=="none"){r.setAttribute("stroke",on?"#fff":"none");}});};
+pl.querySelectorAll(".part").forEach(d=>{d.addEventListener("click",()=>pick(+d.dataset.i));d.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(+d.dataset.i);}});});
+rects.forEach(r=>r.addEventListener("click",()=>pick(+r.dataset.p)));
+pick(3);
+
+const HY=[["done","T0","Extra work pays in different places","Plain models: depth pays on later letters; the bytes after a surprise pay 2× random.","Done"],
+["next","H1","The base is stable enough to build on","Seed noise and training length: at 20M bytes, seeds differ by up to 0.14.","Next: T1"],
+["pend","H2","Different bytes want different kinds of extra work, predictably","Byte-by-byte best of three fixed-focus models, minus what luck alone gives, must leave at least 0.03 bits per byte.","T2"],
+["pend","H3","Learned awareness beats fixed and rule allocation","Against the best fixed focus, random allocation, SpaceByte and BLT rules, and plain models at equal compute. The main claim.","T3"],
+["pend","H4","Memory helps awareness choose","Full memory against current signals only, and against short-term only.","T4"],
+["pend","H5","Switching between plan candidates beats rebuilding one plan","Four candidates against one.","T5"],
+["pend","H6","Read, then shadow, then reason beats learning all at once","Against all-at-once and the reverse order, at the same training compute.","T6"]];
+const TG={done:["t-done","Done"],next:["t-next","Next"],pend:["t-pend","Not yet tested"]};
+document.getElementById("hyps").innerHTML=HY.map(h=>`<div class="card"><span class="tag ${TG[h[0]][0]}">${TG[h[0]][1]}</span><h3>${h[1]}: ${h[2]}</h3><p class="mute" style="font-size:15px;margin:0">${h[3]}</p></div>`).join("");
+
+const RD=[["done","T0","Where does extra work pay?","Plain models only, the cheapest evidence.","Done: later letters; after surprises.",""],
+["next","T1","Is the base stable? (~4.4 h on the M1)","Undertrained models and high seed noise would hide 0.01 effects. Plain 4- and 6-layer models, 4× longer.","Next.","If noise stays high: move to a GPU or use 5 seeds."],
+["","T2","Is there room for allocation?","Three fixed-focus models (always perception, intuition or reasoning). They are needed as controls anyway, and they show whether different bytes want different units.","Pending.","If the room is under 0.03 bits per byte: stop or scale."],
+["","T3","Does learned awareness find it?","The full model against fixed, random and rule allocators at equal compute.","Pending.","If a rule wins: report the rule."],
+["","T4–6","Which parts matter?","Memory, plan candidates and the curriculum, each removed or changed alone.","Only if T3 passes.",""],
+["","T7","Larger size, test set once","Confirms the result and measures each part's share of the gain.","Only if T3 passes.",""]];
+document.getElementById("road").innerHTML=RD.map(r=>`<li><div class="dot ${r[0]}">${r[1]}</div><div><div class="q">${r[2]}</div><div class="why">${r[3]}</div><div class="out">${r[4]}</div>${r[5]?`<div class="gate">${r[5]}</div>`:""}</div></li>`).join("");
+
+const S1=[["First letter",13.5,7.6,.57],["Later letters",55.0,83.0,1.51],["Space, punct.",24.1,8.6,.36],["Markup",4.4,-0.2,-.05],["Digits",2.2,0.6,.26],["Non-English",0.8,0.4,.53]];
+document.getElementById("s1").innerHTML=S1.map(r=>`<div class="row"><span>${r[0]}</span><span class="bars"><span class="bar" style="background:var(--base);width:${r[1]/83*100}%"></span><span class="bar" style="background:var(--I);width:${Math.max(r[2],0)/83*100}%"></span></span><span class="num">${r[3].toFixed(2)}</span></div>`).join("");
+const S2=[["After surprise",75.3,.224],["Uncertain before",90.0,.186],["BLT next-byte",69.2,.296],["Random",38.0,.123]];
+document.getElementById("s2").innerHTML=S2.map(r=>`<div class="row"><span>${r[0]}</span><span class="bars"><span class="bar" style="background:var(--R);width:${r[1]/90*100}%"></span><span class="bar" style="background:var(--P);width:${r[2]/.3*100}%"></span></span><span class="num">${r[1].toFixed(1)}k<br>${r[2].toFixed(3)}</span></div>`).join("");
+}
+</script>
+</body>
+</html>

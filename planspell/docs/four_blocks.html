@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlanSpell four blocks</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;700&display=swap">
+<style>
+/* VOICE plain working explainer
+   IDEA an atlas plate with four stations and one loop
+   PICTURE the four blocks; step one letter through its ticks
+   COLOUR deep sea ground; sky attention, pink reason, mint intuition, amber awareness
+   TYPE Hanken Grotesk light titles, regular text
+   LAYOUT title, the stepping machine, the four blocks in detail, the one loss, the loop in code */
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f2f52;--line:rgba(143,211,255,.28);--ink:#fff;--mute:#b9cbe0;--a:#8fd3ff;--r:#ff8fb0;--i:#7be0b0;--w:#ffd27a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,4vw,48px) max(5vw,16px)}.alt{background:var(--panel)}
+.in{max-width:1080px;margin:0 auto}
+h1{font-weight:300;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-weight:500;font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0 0 8px}
+h3{font-weight:700;font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:inherit;font-size:16px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer}
+button:hover:not(:disabled){border-color:#fff}button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button.go{background:var(--ink);color:var(--bg);font-weight:500}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:470px;height:auto}
+svg text{font-family:"Hanken Grotesk",sans-serif}
+.log{display:grid;gap:10px;margin-top:14px}
+.say{border:1px solid var(--line);border-left-width:5px;border-radius:8px;padding:10px 14px}
+.say b{display:block}
+.meter{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4em;gap:10px;align-items:center;margin-top:12px}
+.track{height:14px;border-radius:7px;background:#1d3f63;position:relative}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--i);border-radius:7px}
+.track u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;left:80%}
+.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+@media(max-width:720px){.four{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-top-width:5px;border-radius:10px;padding:16px}
+.card ul{margin:0;padding-left:1.1em}.card li{margin-bottom:6px}
+code{font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:#071c33;border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0;font:14px/1.6 ui-monospace,Menlo,monospace}
+.loss{font-size:clamp(20px,2.8vw,27px);font-weight:300;margin:8px 0 12px}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:6px"><div class="in">
+<h1>Four blocks, one loop, one loss</h1>
+<p class="mute" style="font-size:18px">Attention reads. Reason is a set of neurons, and the way they move together over the ticks is the direction of thought. Intuition says the next letter. Awareness decides whether to look again or think further, until intuition is sure.</p>
+</div></header>
+
+<section class="band"><div class="in">
+<h2>Step one letter through its ticks</h2>
+<p class="mute">The text so far is <code>… the cat slept. … over the lazy c</code>. What comes next?</p>
+<div class="scroll"><svg id="fig" viewBox="0 0 760 330" role="img" aria-label="Attention feeds reason and intuition. Reason feeds intuition. Intuition's confidence goes to awareness, which changes attention's query or sends reason further."></svg></div>
+<div class="btns"><button id="next" class="go" type="button">Next tick</button><button id="reset" type="button">Start again</button></div>
+<div class="meter"><span>Intuition's confidence</span><span class="track"><i id="conf"></i><u></u></span><b id="cv"></b></div>
+<p class="small">White line: the level at which the letter is emitted.</p>
+<div class="log" id="log"></div>
+<p class="small" style="margin-top:10px">Made-up numbers. “Pairs” are pairs of neurons. The words on them are only labels for which string they lean towards.</p>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>How each block is built</h2>
+<p class="mute">The same weights are used at every tick. Starting sizes: vectors of 192 numbers, 128 neurons, 128 pairs, at most 4 ticks.</p>
+<div class="four">
+<div class="card" style="border-top-color:var(--a)"><h3>1. Attention</h3><ul>
+<li><b>Once per letter:</b> the text goes through 3 ordinary causal attention layers. Their output is kept as keys and values.</li>
+<li><b>Every tick:</b> the letter's own query, plus the change awareness asked for, looks over the kept text so far and returns one vector, <code>a</code>.</li>
+<li>Only the query changes between ticks, so looking again is cheap.</li></ul></div>
+<div class="card" style="border-top-color:var(--r)"><h3>2. Reason (as in CTM)</h3><ul>
+<li><b>Synapses:</b> one MLP mixes what attention found, the neurons' current state, and awareness's push. It gives every neuron one new input.</li>
+<li><b>Neuron-level models:</b> each neuron has its own tiny network, which reads that neuron's last 4 inputs and sets its new state.</li>
+<li><b>Synchrony:</b> for pairs of neurons, how much they have moved together over the ticks. <b>This is the direction</b>, <code>S</code>.</li>
+<li><b>Nothing resets.</b> Neurons and synchrony run on from letter to letter, so a direction can follow a whole string.</li></ul></div>
+<div class="card" style="border-top-color:var(--i)"><h3>3. Intuition</h3><ul>
+<li><b>Every tick:</b> a small network takes <code>a</code> and <code>S</code> and gives a probability for each of the 256 bytes.</li>
+<li><b>Confidence:</b> 1 minus how spread out those probabilities are (entropy ÷ 8 bits).</li>
+<li>It never waits: there is a usable guess at every tick.</li></ul></div>
+<div class="card" style="border-top-color:var(--w)"><h3>4. Awareness</h3><ul>
+<li><b>Sees:</b> intuition's confidence, and the neurons' memory.</li>
+<li><b>Short memory:</b> the neuron states, which come from their last few inputs.</li>
+<li><b>Long memory:</b> the synchrony, which builds up over all ticks and letters and fades at a learned rate for each pair.</li>
+<li><b>Gives:</b> a balance between looking and thinking, a change to attention's query, and a push to the neurons that drives reason in a direction.</li></ul></div>
+</div></div></section>
+
+<section class="band"><div class="in">
+<h2>Synchrony decides the direction</h2>
+<p class="mute">Each line is one neuron's state over the ticks. Two neurons that move together build up a large synchrony; two that move oppositely go negative, and unrelated ones stay near zero. Move the slider to let ticks pass.</p>
+<div class="scroll"><svg id="syn" viewBox="0 0 760 250" role="img" aria-label="Traces of neuron pairs over the ticks, and the synchrony of each pair"></svg></div>
+<label for="tk">Ticks so far: <b id="tkv"></b></label><input id="tk" type="range" min="1" max="6" value="6" style="width:100%;height:44px;accent-color:#ff8fb0">
+<p class="small">Made-up traces; the synchrony bars use the real CTM formula with fade 0.9. Solid and dashed are the two neurons of a pair.</p>
+</div></section>
+
+<section class="band alt"><div class="in">
+<h2>The whole training objective</h2>
+<p class="loss">loss = ½ × bits at the best tick + ½ × bits at the most confident tick</p>
+<p>This is CTM's classification loss, and nothing is added to it. There are no separate goals for plans, trust or awareness. Being confident pays only when the letter is right.</p>
+<p style="border-left:4px solid var(--w);padding-left:12px"><b>A flaw found by the first run:</b> the best tick is only known afterwards, so ticks learn to bet on different letters. They disagreed on their top letter 97% of the time. Training on the emitted answer alone brought that to 35% and the answer from 3.57 to 3.34 bits. The fix is open.</p>
+<p><b>All four blocks learn from it directly,</b> because awareness's choices are soft amounts, not hard switches. A better choice at one tick lowers the bits at a later tick, and that reaches awareness.</p>
+<p><b>When using the model:</b> stop at the first tick whose confidence passes the line. Easy letters stop at tick 1 and hard ones keep going. Raising or lowering the line sets the average compute.</p>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>The loop</h2>
+<pre><code>keys, values, queries = context_layers(text)         # once
+z, trace, alpha, beta = the neurons' starting state
+push = 0;  change = 0
+
+for each letter:                                     # one clock, nothing resets
+    for tick in 1..4:
+        a = attention(query of this letter + change) # 1 attention
+        x = synapses(a, z, push)                     # 2 reason
+        trace = last 4 values of x, for each neuron
+        z = neuron_models(trace)
+        alpha = fade · alpha + z_i · z_j             #   for each pair i, j
+        beta  = fade · beta + 1
+        S = alpha / √beta                            #   the direction
+        p = intuition(a, S)                          # 3 intuition
+        confidence = 1 − entropy(p) / 8 bits
+        think, push, change = awareness(confidence, z, S)  # 4 awareness
+        push = think · push;  change = (1 − think) · change
+        if confidence ≥ 0.9: stop                    # easy letters stop early
+    emit the most confident guess</code></pre>
+<p><b>The same loop runs in training and in use.</b> A letter takes only the ticks it needs, and the next letter carries on from that exact state, so there is nothing to reconcile. The loss counts only ticks that ran.</p>
+<p><b>The price of running on:</b> letters must be trained one after another. A step over 64 letters takes about a second on this Mac's CPU.</p>
+<h3 style="margin-top:20px">What the review removed or fixed</h3>
+<ul>
+<li><b>Removed:</b> the neurons' state from the letter before (the running clock already carries it), a starting state made from the text (attention already brings the text in), a separate memory for awareness (the neurons are the memory), and a query that kept accumulating changes.</li>
+<li><b>Fixed:</b> training used to run every tick while use stopped early, and the loss could pick ticks that would not have been taken.</li>
+<li><b>Fixed:</b> pairs now fade at different rates, from almost never to within one tick. In CTM all start with no fading, and over a running clock that would never forget.</li></ul>
+<h3 style="margin-top:20px">How the first small run went</h3>
+<p>One seed, 2.25M letters, so treat it as a first look. The four blocks scored <b>3.57 bits</b> with this loss and 3.34 with the answer alone. A plain 4-layer transformer on the same text scored <b>2.67</b>. The model uses its memory (without it, +0.9 bits) and awareness (+0.3), but it takes almost every tick for almost every letter.</p>
+<p class="small">Checked by tests: no future letter changes an earlier guess, one letter at a time gives the same guesses, stopping freezes the mind, and the one loss reaches every parameter of all four blocks.</p>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const T=[
+{c:.31,a:"Reads the recent words: “over the lazy c”.",r:"Neurons just start moving. No pair is in step yet, so there is no clear direction.",i:"Best guess “a”, 40%. Not sure.",w:"Low confidence, and nothing in recent text helps. Look elsewhere: change the query.",f:"look"},
+{c:.56,a:"The new query finds “the cat slept” earlier in the text.",r:"The pairs that lean towards “cat” begin to move together. Their synchrony rises.",i:"“a”, 68%. Better.",w:"The evidence is found. Think further: push the neurons that lean towards “cat”.",f:"think"},
+{c:.87,a:"Same place as before.",r:"The “cat” pairs are now strongly in step. That synchrony is the direction.",i:"“a”, 94%. Sure.",w:"Confidence passed the line. Emit “a”.",f:"stop"}];
+const COL={a:"var(--a)",r:"var(--r)",i:"var(--i)",w:"var(--w)"};
+const NAME={a:"Attention",r:"Reason",i:"Intuition",w:"Awareness"};
+let k=0;
+const box=(x,y,key,sub)=>`<rect x="${x}" y="${y}" width="170" height="72" rx="10" fill="${COL[key]}"/><text x="${x+85}" y="${y+32}" text-anchor="middle" font-size="20" font-weight="700" fill="#0a2540">${NAME[key]}</text><text x="${x+85}" y="${y+54}" text-anchor="middle" font-size="14" fill="#0a2540">${sub}</text>`;
+const draw=()=>{
+ const t=T[Math.max(k-1,0)],f=k?t.f:"";
+ const L=(d,on,c)=>`<path d="${d}" fill="none" stroke="${on?c:"#7f97b3"}" stroke-width="${on?5:2}" marker-end="url(#h)"/>`;
+ $("fig").innerHTML=`<defs><marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0L10,5L0,10z" fill="#fff"/></marker></defs>
+ ${L("M100 46H140",0)}${L("M320 46H380",0)}${L("M235 82C235 160 520 120 588 160",0)}${L("M465 82C470 120 560 130 600 160",0)}
+ ${L("M570 226C530 270 480 268 420 268",0)}
+ ${L("M250 250C190 200 190 140 205 86",f==="look","var(--w)")}${L("M360 232C375 180 420 130 445 86",f==="think","var(--w)")}${L("M675 198H730",f==="stop","var(--i)")}
+ <text x="12" y="51" font-size="16" fill="#fff">text</text>${box(140,10,"a","a")}${box(380,10,"r","neurons → synchrony S")}${box(505,162,"i","next letter")}${box(250,232,"w","+ memory")}
+ <text x="100" y="180" font-size="14" fill="#b9cbe0">change query</text><text x="322" y="178" font-size="14" fill="#b9cbe0" text-anchor="end">think further</text><text x="500" y="290" font-size="14" fill="#b9cbe0">confidence</text><text x="735" y="203" font-size="22" font-weight="700" fill="#fff">${f==="stop"?"a":""}</text>`;
+ $("conf").style.width=(k?t.c*100:0)+"%";$("cv").textContent=k?Math.round(t.c*100)+"%":"";
+ $("log").innerHTML=k?`<div class="small">Tick ${k}</div>`+["a","r","i","w"].map(x=>`<div class="say" style="border-left-color:${COL[x]}"><b>${NAME[x]}</b>${t[x]}</div>`).join(""):"";
+ $("next").disabled=k>=T.length;
+};
+$("next").addEventListener("click",()=>{k=Math.min(k+1,T.length);draw();});
+$("reset").addEventListener("click",()=>{k=1;draw();});
+k=1;draw();
+const PR=[["leans to “cat”",[.1,.4,.8,1,.9,1],[.0,.5,.7,.9,1,.9]],["leans to “car”",[.5,-.3,.4,-.4,.2,-.2],[-.2,.5,-.3,.3,-.4,.4]],["leans to “cow”",[.3,.4,.1,-.1,.1,0],[.2,.1,.3,.2,-.1,.1]]];
+const sync=(u,v,n)=>{let al=0,be=0;for(let i=0;i<n;i++){al=.9*al+u[i]*v[i];be=.9*be+1;}return al/Math.sqrt(be);};
+const drawSyn=()=>{const n=+$("tk").value;$("tkv").textContent=n;
+ $("syn").innerHTML=PR.map((q,j)=>{const y0=42+j*80,X=i=>150+i*62,Y=v=>y0-v*28,line=(u,d)=>`<polyline points="${u.slice(0,n).map((v,i)=>X(i)+","+Y(v)).join(" ")}" fill="none" stroke="#ff8fb0" stroke-width="3"${d?' stroke-dasharray="6 5"':""}/>`+(n===1?`<circle cx="${X(0)}" cy="${Y(u[0])}" r="4" fill="#ff8fb0"/>`:"");const val=sync(q[1],q[2],n),w=Math.min(Math.abs(val)/2,1)*120;
+ return `<text x="6" y="${y0+5}" font-size="16" fill="#fff">${q[0]}</text><line x1="150" x2="462" y1="${y0}" y2="${y0}" stroke="#36597f"/>${line(q[1],0)}${line(q[2],1)}<line x1="600" x2="600" y1="${y0-20}" y2="${y0+20}" stroke="#b9cbe0"/><rect x="${val<0?600-w:600}" y="${y0-9}" width="${w}" height="18" rx="4" fill="${val<0?"#7f97b3":"#ff8fb0"}"/><text x="750" y="${y0+6}" text-anchor="end" font-size="16" fill="#fff">${val.toFixed(2)}</text>`;}).join("")+`<text x="600" y="12" text-anchor="middle" font-size="14" fill="#b9cbe0">synchrony</text>`;};
+$("tk").addEventListener("input",drawSyn);drawSyn();
+}
+</script>
+</body>
+</html>

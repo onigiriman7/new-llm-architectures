@@ -1,0 +1,5 @@
+Thu Dec  3 07:33:43 JST 2026
+c5b315fb7e8563d61d461805e7785aa146913995779afed6f7b48c5e53906074  src/planspell/thought_blocks.py
+d485c364e5c8d2fd4418441c63c08d0380a5bd5298b0c51deb49c81efc93ef22  sessions/thoughts/train_thoughts.py
+5ba348b56b9eed8e8990a007615192e1387d1be6a003f0abb4d9a85f46af547d  sessions/thoughts/probes.py
+df7da5ad68e5db01aee544d609bed4d8c2aa66758d31891b80c5d6aca800e5e8  sessions/thoughts/behaviours.py
